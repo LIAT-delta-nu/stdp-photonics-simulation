@@ -1,4 +1,4 @@
-DEBUG = True
+VERBOSE = True
 OUTDIR = "./out"
 
 
@@ -10,19 +10,22 @@ from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
 from argparse import ArgumentParser
-if DEBUG:
+if VERBOSE:
     import time
 
-from config import toml_config
-from config import cli_config
+from stdp_photonics.config import toml_config, cli_config
 import copy
-from devices import SoaSimulationParams, SoaSimulation, SoaSimulationResult
-from devices.SOA_model_Li_2008 import soa_propagate_power
-import signals.signals as signals
-from spectrum.spectrum import DiscreteSpectrum
-from plots import plot_carrier_density, plot_probe_gain_dB, plot_signal_output, plot_modal_gain_minus_alpha
-from experiment_setup import ExperimentSetup, add_args_to_parser
-from results_manager import save_configs, save_soa_sim_result
+from stdp_photonics.devices import (
+    SoaSimulationParams, 
+    SoaSimulation, 
+    SoaSimulationResult, 
+    soa_propagate_power
+)
+import stdp_photonics.signals.signals as signals
+from stdp_photonics.spectrum.spectrum import DiscreteSpectrum
+from stdp_photonics.plots import plot_carrier_density, plot_probe_gain_dB, plot_signal_output, plot_modal_gain_minus_alpha
+from stdp_photonics.experiment_setup import ExperimentSetup, add_args_to_parser
+from stdp_photonics.results_manager import save_configs, save_soa_sim_result
 
 # Cases to be run (can be overriden through cli)
 # Each case name corresponds to a toml table in a toml file with the follwing subtables:
@@ -102,7 +105,7 @@ def simulate(exp_setup : ExperimentSetup):
     results : dict[str, dict[str, SoaSimulationResult]] = {}
 
     for case in exp_setup.cases:
-        if DEBUG:
+        if VERBOSE:
             print(case)
 
         # First, simulate SOA propagation of only the probe to find the initial condition of the main simulation
@@ -175,7 +178,7 @@ def main():
 def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationResult]]):
 
     for case in exp_setup.cases:
-        if DEBUG:
+        if VERBOSE:
             print(case)
 
         #########################################
