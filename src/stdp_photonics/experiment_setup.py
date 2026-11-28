@@ -263,7 +263,11 @@ def get_simulation_processed_output_dirs(
     return results
 
 
-def add_args_to_parser(parser:ArgumentParser, sim_params_class: type[SoaSimulationParams]):
+def add_args_to_parser(
+    parser:ArgumentParser, 
+    sim_params_class: type[SoaSimulationParams],
+    default_config_file: Path | str,
+):
 
     parser.add_argument(
         "--run-name",
@@ -294,7 +298,7 @@ def add_args_to_parser(parser:ArgumentParser, sim_params_class: type[SoaSimulati
     sim_params_arg_group = parser.add_argument_group("Simulation configurations", "Arguments to control the simulation, such as spatial and spectral discretization, numer of pulses in sweep, pulse wavelengths, and more (these args override the config files values).")
     config_files_arg_group = parser.add_argument_group("Config files")
 
-    config_files_arg_group.add_argument("--config-file", type=Path, default="./sim_configs/SOA_simulation_Li_2008.toml")
+    config_files_arg_group.add_argument("--config-file", type=Path, default=Path(default_config_file))
     config_files_arg_group.add_argument("--soa-conditions-file", type=Path, default=None)
     config_files_arg_group.add_argument("--soa-material-file", type=Path, default=None)
     config_files_arg_group.add_argument("--soa-dims-file", type=Path, default=None)
