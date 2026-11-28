@@ -37,25 +37,37 @@ All python dependencies are listed in the `requirements.txt` file.
 
 ## Usage
 
-Before running a simulation, activate the python virtual environment:
+The main simulations available are:
+ - **pump-probe**: Propagation of a pump (strong pulse) and probe (weak constant). The probe is used to measure the gain in the SOA caused by the pump.
+ - **two-pulses**: Propagation of two pulses, to simulate the effect of the first pulse in the second pulse output. 
+ - **two-pulses-sweep**: Multiple propagations of two pulses with varying time difference between them. 
+
+Installing the package provides command-line tools which can be run directly to execute the simulations (no need to call python manually from the command-line):
+
 
 ```
-.\activate_sim_venv
+pump-probe [OPTIONS]
 ```
 
-When the python virtual environment is activated, run the python script corresponding to the simulations from the project root directory, passing all the options as command line arguments. For example:
-
 ```
-python .\scripts\SOA_simulation_Li_2008.py [options]
+two-pulses [OPTIONS]
 ```
 
-If the python virtual environment is no longer needed, either enter `deactivate` in the terminal or run the following script from the repository's root directory:
-
 ```
-.\deactivate_sim_venv
+two-pulses-sweep [OPTIONS]
 ```
 
-### SOA_simulation_Li_2008_two_pulses_sweep.py
+_Note: if the project was installed in a virtual environment, the virtual environment needs to be active for these command-line tools to be available_
+
+### pump-probe
+
+_TODO: complete this section_
+ 
+### two-pulses
+
+_TODO: complete this section_
+
+### two-pulses-sweep
 
 This scripts simulates multiple sweeps of of two pulses propagating through the SOA, where each iteration of each sweep increases the time bewteen the two pulses.
 
@@ -66,17 +78,31 @@ The simulations in the script are organized as follows:
 To execute the simulation, run:
 
 ```
-python .\scripts\SOA_simulation_Li_2008_two_pulses_sweep.py [OPTIONS]
+two-pulses-sweep [OPTIONS]
 ```
 
-Many parameters of the SOA and the simulation itself can be controlled through a config file or through CLI arguments. To display a help message with all arguments available:
+Many parameters of the SOA and the simulation itself can be controlled through a config file or through CLI arguments. 
+
+To display a help message with all arguments available:
 
 ```
-python .\scripts\SOA_simulation_Li_2008_two_pulses_sweep.py -h
+two-pulses-sweep -h
 ```
 
-An example config file is located in `.\sim_configs\SOA_simulation_Li_2008_two_pulses_sweep_example.toml`. To execute the simulation with this example configuration file, run:
+The simulation can read configurations from a config file in toml format:
 
 ```
-python SOA_simulation_Li_2008_two_pulses_sweep.py --config-file sim_configs\SOA_simulation_Li_2008_two_pulses_sweep_example.toml
+two-pulses-sweep --config-file <path to config file>
+```
+
+An example config file is located in `.\sim_configs\SOA_simulation_Li_2008_two_pulses_sweep_example.toml`. For example, to execute the simulation with this configuration file, run:
+
+```
+two-pulses-sweep --config-file sim_configs\SOA_simulation_Li_2008_two_pulses_sweep_example.toml
+```
+
+Configurations can also be specified through command-line arguments. The configuration values passed by command-line arguments override the ones specified in the config file. For example, the following command runs the simulation with all the configurations of the example config file, except Nz, where the value 1001 is used instead of the one in the config file:
+
+```
+two-pulses-sweep --config-file sim_configs\SOA_simulation_Li_2008_two_pulses_sweep_example.toml --Nz 1001
 ```
