@@ -153,7 +153,7 @@ def build_parser():
         nargs="+",
         default=None,
     )
-    parser.add_argument("--config-file", type=Path, default="./sim_configs/SOA_simulation_Li_2008.toml")
+    parser.add_argument("--config-file", type=Path, default="./sim_configs/SOA_simulation_Li_2008_two_pulses_test.toml")
     parser.add_argument("--soa-conditions-file", type=Path, default=None)
     parser.add_argument("--soa-material-file", type=Path, default=None)
     parser.add_argument("--soa-dims-file", type=Path, default=None)
@@ -235,7 +235,7 @@ def main():
         )
 
         ## Simulate SOA propagation with probe and without inputs to find steady state n(z)
-        solution_sim_initial_condition = sim_initial_condition.run()
+        result_sim_initial_condition = sim_initial_condition.run()
 
         #########################################
         # Main simulation                       #
@@ -244,7 +244,7 @@ def main():
         sim_params_main = copy.copy(sim_params)
         
         # Use steady state n(z) (without input signals) as initial condition for main simulation
-        sim_params_main.n_initial = solution_sim_initial_condition.y[:, -1]
+        sim_params_main.n_initial = result_sim_initial_condition.n[:, -1]
 
         sim_main = SoaSimulation(
             sim_params=sim_params_main,
@@ -254,22 +254,22 @@ def main():
         )
         
         # Run main simulation
-        solution_sim_main = sim_main.run()
+        result_sim_main = sim_main.run()
 
         #########################################
         # Processing simulation results         #
         #########################################
 
         # Calc. output
-        n = solution_sim_main.y
-        t_eval = solution_sim_main.t
+        n = result_sim_main.n
+        t_eval = result_sim_main.t
+        z = result_sim_main.z
 
         if VERBOSE:
             start = time.perf_counter()
 
         input_signal_backward = sim_main.input_signal_backward
         input_signal_forward = sim_main.input_signal_forward
-        z = sim_main.z
 
         output_power_backward_by_wavelength = np.array([
             soa_propagate_power(
