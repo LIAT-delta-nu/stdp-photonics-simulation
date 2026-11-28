@@ -17,16 +17,15 @@ from stdp_photonics.config import toml_config, cli_config
 import copy
 from stdp_photonics.devices import (
     SoaSimulationParams, 
-    SoaMaterial, 
-    SoaConditions, 
     SoaSimulation, 
-    SoaDimensions, 
+    SoaSimulationResult, 
     soa_propagate_power
 )
-# from stdp_photonics.devices.SOA_model_Li_2008 import soa_propagate_power
 import stdp_photonics.signals.signals as signals
 from stdp_photonics.spectrum.spectrum import DiscreteSpectrum
 from stdp_photonics.plots import plot_carrier_density, plot_probe_gain_dB, plot_signal_output, plot_modal_gain_minus_alpha
+from stdp_photonics.experiment_setup import ExperimentSetup, add_args_to_parser
+from stdp_photonics.results_manager import save_configs, save_soa_sim_result
 
 # Cases to be run (can be overriden through cli)
 # Each case name corresponds to a toml table in a toml file with the follwing subtables:
@@ -101,75 +100,11 @@ class PumpProbeSoaSimulationParams(SoaSimulationParams):
         )
         return [probe_signal]
 
-def build_parser():
-    parser = ArgumentParser()
-    PumpProbeSoaSimulationParams.add_cli_args_to_parser(parser)
-
-    parser.add_argument(
-        "--run-name",
-        type=str,
-        default=None,
-    )
-
-    parser.add_argument(
-        "--cases",
-        type=str,
-        nargs="+",
-        default=None,
-    )
-
-    parser.add_argument(
-        "--default-case",
-        type=str,
-        nargs="+",
-        default=None,
-    )
-    parser.add_argument("--config-file", type=Path, default="./sim_configs/SOA_simulation_Li_2008.toml")
-    parser.add_argument("--soa-conditions-file", type=Path, default=None)
-    parser.add_argument("--soa-material-file", type=Path, default=None)
-    parser.add_argument("--soa-dims-file", type=Path, default=None)
-    parser.add_argument("--sim-params-file", type=Path, default=None)
-
-    return parser
-
-def main():
-
-    parser = build_parser()
-    args = parser.parse_args()
-
-    if args.run_name:
-        run_name = args.run_name
-    else:
-        run_name = input("Enter run name and press enter (if no run name is wanted just press enter):\n")
-
-    cases = args.cases if args.cases else CASES
-    default_case = args.default_case if args.default_case else cases[0]
-
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-
-    soa_conditions_file = args.soa_conditions_file if args.soa_conditions_file else args.config_file
-    soa_material_file = args.soa_material_file if args.soa_material_file else args.config_file
-    soa_dims_file = args.soa_dims_file if args.soa_dims_file else args.config_file
-    sim_params_file = args.sim_params_file if args.sim_params_file else args.config_file
-
-    # TODO: add cli args for SoaConditions, SoaMaterial and SoaDimensions
-    default_soa_conditions=SoaConditions.from_toml(soa_conditions_file,f"{default_case}.soa_conditions")
+def simulate(exp_setup : ExperimentSetup):
     
-    default_soa_material=SoaMaterial.from_toml(soa_material_file,f"{default_case}.soa_material")
-    
-    default_soa_dims=SoaDimensions.from_toml(soa_dims_file,f"{default_case}.soa_dimensions")
-    
-    default_sim_params = PumpProbeSoaSimulationParams.from_toml(sim_params_file,f"{default_case}.soa_sim_params")
-    default_sim_params.update_from_cli_args(args)
+    results : dict[str, dict[str, SoaSimulationResult]] = {}
 
-    sim_type_name = default_sim_params.sim_type_name
-
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    full_run_name = f"{timestamp}__{sim_type_name}__{run_name}" if run_name else f"{timestamp}__{sim_type_name}"
-
-    cases = list(dict.fromkeys(cases))  # Remove duplicates, preserving order
-
-    for case in cases:
+    for case in exp_setup.cases:
         if VERBOSE:
             print(case)
 
@@ -177,22 +112,19 @@ def main():
         # Second, do the main simulation (pump and probe) using use the steady state of the probe-only simulation 
         # as initial n(z) 
 
-        soa_conditions = copy.copy(default_soa_conditions)
-        soa_material = copy.copy(default_soa_material)
-        soa_dims = copy.copy(default_soa_dims)
-        sim_params =  copy.copy(default_sim_params)
+        soa_conditions = exp_setup.soa_conditions[case]
+        soa_material = exp_setup.soa_material[case]
+        soa_dims = exp_setup.soa_dims[case]
+        sim_params_base = exp_setup.sim_params[case]
 
-        soa_conditions.update_from_toml(soa_conditions_file,f"{case}.soa_conditions")
-        soa_material.update_from_toml(soa_material_file,f"{case}.soa_material")
-        soa_dims.update_from_toml(soa_dims_file,f"{case}.soa_dimensions")
-        sim_params.update_from_toml(sim_params_file,f"{case}.soa_sim_params")
-        sim_params.update_from_cli_args(args)
+        save_dir = Path(OUTDIR) / exp_setup.full_run_name / case 
+        save_configs(soa_conditions, soa_material, soa_dims, sim_params_base, save_dir)
 
         #########################################
         # Simulation to find initial condition  #
         #########################################
 
-        sim_params_initial_condition = copy.copy(sim_params)
+        sim_params_initial_condition = copy.copy(sim_params_base)
         sim_params_initial_condition.t_start = 0
         sim_params_initial_condition.t_end = 3e-3
         sim_params_initial_condition.pump_power_peak = 0.0
@@ -205,16 +137,16 @@ def main():
         )
 
         ## Simulate SOA propagation with probe and without pump to find steady state n(z)
-        solution_sim_initial_condition = sim_initial_condition.run()
+        result_sim_initial_condition = sim_initial_condition.run()
 
         #########################################
         # Main simulation                       #
         #########################################
 
-        sim_params_main = copy.copy(sim_params)
+        sim_params_main = copy.copy(sim_params_base)
         
         # Use steady state n(z) (with pump and without probe) as initial condition for main simulation
-        sim_params_main.n_initial = solution_sim_initial_condition.y[:, -1]
+        sim_params_main.n_initial = result_sim_initial_condition.n[:, -1]
 
         sim_main = SoaSimulation(
             sim_params=sim_params_main,
@@ -224,73 +156,64 @@ def main():
         )
         
         # Run main simulation
-        solution_sim_main = sim_main.run()
+        result_sim_main = sim_main.run()
+        results[case] = result_sim_main
+        save_soa_sim_result(result_sim_main, save_dir=save_dir)
+
+    return results
+
+def main():
+
+    parser = ArgumentParser()
+    add_args_to_parser(parser, PumpProbeSoaSimulationParams)
+
+    args = parser.parse_args()
+
+    exp_setup = ExperimentSetup.from_args(args, PumpProbeSoaSimulationParams, CASES)
+
+    results = simulate(exp_setup)
+    process(exp_setup, results)
+
+
+def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationResult]]):
+
+    for case in exp_setup.cases:
+        if VERBOSE:
+            print(case)
 
         #########################################
         # Processing simulation results         #
         #########################################
 
-        # Calc. probe and pump output
-        n = solution_sim_main.y
-        t_eval = solution_sim_main.t
+        result = results[case]
+        n = result.n
+        t_eval = result.t
+        z = result.z
+        power_forward_by_wavelength = result.P_forward      #[t, z, wavelength]
+        power_backward_by_wavelength = result.P_backward    #[t, z, wavelength]
 
-        if VERBOSE:
-            start_probe = time.perf_counter()
+        soa_conditions = exp_setup.soa_conditions[case]
+        soa_material = exp_setup.soa_material[case]
+        soa_dims = exp_setup.soa_dims[case]
+        sim_params_base = exp_setup.sim_params[case]
+        spectrum : DiscreteSpectrum = sim_params_base.spectrum
 
-        probe_signal = sim_main.input_signal_backward # probe is propagated backwards
-        pump_signal = sim_main.input_signal_forward # pump is propagated forward
-        z = sim_main.z
+        probe_spectrum_idx = spectrum.get_index(sim_params_base.probe_wavelength)
+        pump_spectrum_idx = spectrum.get_index(sim_params_base.pump_wavelength)
 
-        probe_output_power = np.sum(
-            [
-                soa_propagate_power(
-                    probe_signal(t), 
-                    sim_main.spectrum,
-                    n,
-                    z,
-                    soa_material,
-                    soa_dims,
-                    forward=False,
-                )[0]    # probe is backwards propagated so probe output is at [0]
-                for n, t in zip(n.T, t_eval)
-            ],
-            axis=1
-        )
+        probe_signal = power_backward_by_wavelength[:, -1, probe_spectrum_idx]  # probe is propagated backwards
+        probe_output_power = power_backward_by_wavelength[:, 0, probe_spectrum_idx]
 
-        if VERBOSE:
-            stop_probe = time.perf_counter()
-            elapsed_probe = stop_probe - start_probe
-            print(f"Probe power propagation execution time: {elapsed_probe} seconds.")
-            start_pump = time.perf_counter()
-
-        pump_output_power = np.sum(
-            [
-                soa_propagate_power(
-                    pump_signal(t),  # pump is propagated forward
-                    sim_main.spectrum,
-                    n,
-                    z,
-                    soa_material,
-                    soa_dims,
-                    forward=True,
-                )[-1]   # pump is forwards propagated so pump output is at [-1]
-                for n, t in zip(n.T, t_eval)
-            ],
-            axis=1
-        )
-
-        if VERBOSE:
-            stop_pump = time.perf_counter()
-            elapsed_pump = stop_pump - start_pump
-            print(f"Pump power propagation execution time: {elapsed_pump} seconds.")
+        pump_signal = power_forward_by_wavelength[:, 0, pump_spectrum_idx]     # pump is propagated forwards
+        pump_output_power = power_forward_by_wavelength[:, -1, pump_spectrum_idx]     # pump is propagated forwards
 
 
         ## Probe input power and gain
-        probe_input_power = np.array(np.sum([probe_signal(t) for t in t_eval], axis=1)) # sum across spectrum to get total power
+        probe_input_power = probe_signal
         probe_gain_dB = np.array([10*np.log10(p_out/p_in) for p_out, p_in in zip(probe_output_power, probe_input_power)])
 
         ## Pump input power
-        pump_input_power = np.array(np.sum([pump_signal(t) for t in t_eval], axis=1)) # sum across spectrum to get total power
+        pump_input_power = pump_signal
 
         pump_input_measurements = signals.measure_pulse(pump_input_power, t_eval)
         pump_output_measurements = signals.measure_pulse(pump_output_power, t_eval)
@@ -298,14 +221,11 @@ def main():
         # ============================================================
         # Save configs
         # ============================================================
-        save_dir = Path(OUTDIR) / full_run_name / str(case)
+        save_dir = Path(OUTDIR) / exp_setup.full_run_name / str(case)
         save_dir.mkdir(parents=True, exist_ok=True)
 
-        config_outfile = save_dir / "config.toml"
-        soa_conditions.to_toml(config_outfile)
-        soa_material.to_toml(config_outfile)
-        soa_dims.to_toml(config_outfile)
-        sim_params.to_toml(config_outfile)
+        save_dir = Path(OUTDIR) / exp_setup.full_run_name / case 
+        save_configs(soa_conditions, soa_material, soa_dims, sim_params_base, save_dir)
 
         # ============================================================
         # Save num results
@@ -371,10 +291,22 @@ def main():
         plot_modal_gain_minus_alpha(
             n_min=np.min(n),
             n_max=np.max(n),
-            wavelength_min=sim_main.spectrum.min,
-            wavelength_max=sim_main.spectrum.max,
+            wavelength_min=spectrum.min,
+            wavelength_max=spectrum.max,
             modal_gain=soa_material.modal_gain,
             alpha = soa_material.alpha,
+            outfile=save_dir / "modal_gain_minus_losses.svg",
+        )
+
+        ### Modal gain - losses ###
+        plot_modal_gain_minus_alpha(
+            n_min=np.min(n),
+            n_max=np.max(n),
+            wavelength_min=spectrum.min,
+            wavelength_max=spectrum.max,
+            modal_gain=soa_material.modal_gain,
+            alpha = 0,
+            title="gm(n,λ)",
             outfile=save_dir / "modal_gain.svg",
         )
 
