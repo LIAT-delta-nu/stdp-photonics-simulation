@@ -153,7 +153,7 @@ def build_parser():
         nargs="+",
         default=None,
     )
-    parser.add_argument("--config-file", type=Path, default="./sim_configs/SOA_simulation_Li_2008_two_pulses_example.toml")
+    parser.add_argument("--config-file", type=Path, default="./sim_configs/two_pulses_example.toml")
     parser.add_argument("--soa-conditions-file", type=Path, default=None)
     parser.add_argument("--soa-material-file", type=Path, default=None)
     parser.add_argument("--soa-dims-file", type=Path, default=None)

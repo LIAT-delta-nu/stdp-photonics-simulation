@@ -477,7 +477,7 @@ def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationR
 def main():
 
     parser = ArgumentParser()
-    add_args_to_parser(parser,TwoPulsesSweepSoaSimulationParams, "./sim_configs/SOA_simulation_Li_2008_two_pulses_sweep_example.toml")
+    add_args_to_parser(parser,TwoPulsesSweepSoaSimulationParams, "./sim_configs/two_pulses_sweep_example.toml")
     args = parser.parse_args()
 
     exp_setup = ExperimentSetup.from_args(args, TwoPulsesSweepSoaSimulationParams, CASES)
