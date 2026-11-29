@@ -15,6 +15,7 @@ from stdp_photonics.devices import (
 )
 
 from stdp_photonics.results_manager import load_soa_sim_result
+from stdp_photonics.config.toml_config import load_toml_config_as_dict
 
 DEFAULT_OUTDIR = "./out"
 
@@ -42,7 +43,6 @@ class ExperimentSetup:
         cls,
         args,
         sim_params_class: type[SoaSimulationParams],
-        cases_if_missing: list[str],
         timestamp=None,
     ) -> ExperimentSetup:
 
@@ -65,12 +65,6 @@ class ExperimentSetup:
         if outdir:
             outdir = Path(outdir)
 
-        # Cases
-        cases = list(dict.fromkeys(args.cases or cases_if_missing))
-
-        if not cases:
-            raise ValueError("No simulation cases specified.")
-
         # Configuration files
         config_file = args.config_file
 
@@ -83,6 +77,12 @@ class ExperimentSetup:
         soa_material = {}
         soa_dims = {}
         sim_params = {}
+
+        # Cases
+        cases = list(dict.fromkeys(args.cases or load_toml_config_as_dict(sim_params_file)))
+
+        if not cases:
+            raise ValueError("No simulation cases specified.") 
 
         default_case = args.default_case or cases[0]
 
@@ -295,5 +295,3 @@ def add_args_to_parser(
         action='store_true',
         help="If present, the processing of the simulation data is ommitted.",
     )
-
-    

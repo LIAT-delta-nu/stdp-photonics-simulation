@@ -20,8 +20,9 @@ from stdp_photonics.devices.SOA_model_Li_2008 import soa_propagate_power
 import stdp_photonics.signals.signals as signals
 from stdp_photonics.spectrum.spectrum import DiscreteSpectrum
 from stdp_photonics.plots import plot_carrier_density, plot_probe_gain_dB, plot_signal_output, plot_modal_gain_minus_alpha, lighten_color
+from stdp_photonics.config.toml_config import load_toml_config_as_dict
 
-# Cases to be run (can be overriden through cli)
+# The configuration file/s must have 1 or more cases to be run.
 # Each case name corresponds to a toml table in a toml file with the follwing subtables:
 # [soa_material]
 # [soa_conditions]
@@ -38,12 +39,7 @@ from stdp_photonics.plots import plot_carrier_density, plot_probe_gain_dB, plot_
 # ... (see SoaDimensions dataclass for the values of this section)
 # [case_a.soa_sim_params]
 # ... (see SinglePulseSoaGainSimulationParams dataclass for the values of this section)
-CASES = [
-    "case_a",
-    "case_b", 
-    "case_c", 
-    "case_d",
-]
+
 
 @cli_config
 @toml_config(section="soa_sim_params")
@@ -168,13 +164,13 @@ def main():
 
     run_name = args.run_name
 
-    cases = args.cases if args.cases else CASES
-    default_case = args.default_case if args.default_case else cases[0]
-
     soa_conditions_file = args.soa_conditions_file if args.soa_conditions_file else args.config_file
     soa_material_file = args.soa_material_file if args.soa_material_file else args.config_file
     soa_dims_file = args.soa_dims_file if args.soa_dims_file else args.config_file
     sim_params_file = args.sim_params_file if args.sim_params_file else args.config_file
+
+    cases = args.cases if args.cases else load_toml_config_as_dict(sim_params_file)
+    default_case = args.default_case if args.default_case else cases[0]
 
     # TODO: add cli args for SoaConditions, SoaMaterial and SoaDimensions
     default_soa_conditions=SoaConditions.from_toml(soa_conditions_file,f"{default_case}.soa_conditions")

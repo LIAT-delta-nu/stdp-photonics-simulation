@@ -27,7 +27,7 @@ from stdp_photonics.plots import plot_carrier_density, plot_probe_gain_dB, plot_
 from stdp_photonics.experiment_setup import ExperimentSetup, add_args_to_parser
 from stdp_photonics.results_manager import save_configs, save_soa_sim_result
 
-# Cases to be run (can be overriden through cli)
+# The configuration file/s must have 1 or more cases to be run.
 # Each case name corresponds to a toml table in a toml file with the follwing subtables:
 # [soa_material]
 # [soa_conditions]
@@ -43,13 +43,8 @@ from stdp_photonics.results_manager import save_configs, save_soa_sim_result
 # [case_a.soa_dims]
 # ... (see SoaDimensions dataclass for the values of this section)
 # [case_a.soa_sim_params]
-# ... (see SinglePulseSoaGainSimulationParams dataclass for the values of this section)
-CASES = [
-    "case_a",
-    "case_b", 
-    "case_c", 
-    "case_d",
-]
+# ... (see PumpProbeSoaSimulationParams dataclass for the values of this section)
+
 
 @cli_config
 @toml_config(section="soa_sim_params")
@@ -169,7 +164,7 @@ def main():
 
     args = parser.parse_args()
 
-    exp_setup = ExperimentSetup.from_args(args, PumpProbeSoaSimulationParams, CASES)
+    exp_setup = ExperimentSetup.from_args(args, PumpProbeSoaSimulationParams)
 
     results = simulate(exp_setup)
     process(exp_setup, results)
