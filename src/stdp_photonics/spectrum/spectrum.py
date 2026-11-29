@@ -59,9 +59,9 @@ class DiscreteSpectrum():
         return signal
 
     def get_index(self, spectral_position) -> int :
-        i = round((spectral_position - self.min) * self.N / self.width())
+        i = round((spectral_position - self.min) * (self.N - 1) / self.width())
         if i < 0 or i >= self.N:
-            print(f"Warning: trying to get index of spectral position outside of spectrum range (spectral position={spectral_position}, spectrum range: [{spectrum.min} - {spectrum.max}]). Input signal power will be 0 across whole spectrum.")
+            print(f"Warning: trying to get index of spectral position outside of spectrum range (spectral position={spectral_position}, spectrum range: [{self.spectrum.min} - {self.spectrum.max}]). Input signal power will be 0 across whole spectrum.")
             return np.nan
         return i
 
