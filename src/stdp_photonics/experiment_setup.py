@@ -236,33 +236,6 @@ def load_simulation_results_from_dir(
     return results
 
 
-def get_simulation_processed_output_dirs(
-    outdir: Path,
-    filename : str = 'soa_sim_results.npz',
-) -> dict[str, list[Path]]:
-
-    results = {}
-
-    for case_dir in sorted(outdir.iterdir()):
-
-        if not case_dir.is_dir():
-            continue
-
-        case_results = []
-        for run_dir in sorted(case_dir.iterdir()):
-
-            data_file = run_dir / filename
-            if not run_dir.is_dir() or not data_file.is_file():
-                continue
-
-            case_results.append(load_soa_sim_result(run_dir, filename=filename))
-
-        if case_results:
-            results[case_dir.name] = case_results
-
-    return results
-
-
 def add_args_to_parser(
     parser:ArgumentParser, 
     sim_params_class: type[SoaSimulationParams],
