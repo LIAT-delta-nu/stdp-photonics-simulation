@@ -88,10 +88,10 @@ class PumpProbeSoaSimulationParams(SoaSimulationParams):
         ## Note: local vars are used to force lambda to bind to the local vars by value and not to self by reference
         ## Therefore, if self.probe_power, etc. changes, the lambda stays the same
         probe_power=self.probe_power
-        pump_wavelength=self.pump_wavelength
+        probe_wavelength=self.probe_wavelength
         probe_signal = self.spectrum.monochromatic_signal_to_full_spectrum(
             signal_power=lambda _ : probe_power,
-            spectral_position=pump_wavelength
+            spectral_position=probe_wavelength
         )
         return [probe_signal]
 
