@@ -30,7 +30,10 @@ def toml_config(section: str | None = None):
             if section is not None:
                 subsections = section.replace(" ","").split(".")
                 for subsection in subsections:
-                    data = data[subsection]
+                    if subsection in data:
+                        data = data[subsection]
+                    else: # If the specified section is missing from toml, skip the update
+                        return self
 
             for key, value in data.items():
                 if key in self.__dataclass_fields__:
@@ -61,3 +64,10 @@ def toml_config(section: str | None = None):
         return cls
 
     return decorator
+
+def load_toml_config_as_dict(
+    path: str | Path,
+) -> Self:
+    with open(path, "rb") as f:
+        data : dict = tomllib.load(f)
+    return data
