@@ -1,6 +1,6 @@
 [I_0_mA]
 [I_0_mA.soa_conditions]
-I=72e-3
+I=0
 
 [I_0_mA.soa_material]
 # Transparency
@@ -27,6 +27,7 @@ W=1e-6
 d=65.7e-9    # No esta en el paper directamente. Elegido tal que la probe gain sea aprox 20dB
 
 [I_0_mA.soa_sim_params]
+run_name="steady_state_I_sweep"
 # Spatial and spectral discretization
 Nz = 100
 Nlambda = 101
