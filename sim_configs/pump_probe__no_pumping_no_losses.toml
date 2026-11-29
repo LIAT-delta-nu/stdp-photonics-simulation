@@ -29,7 +29,7 @@ d=65.7e-9    # No esta en el paper directamente. Elegido tal que la probe gain s
 [case_a.soa_sim_params]
 # Spatial and spectral discretization
 run_name="no_pumping_no_losses"
-Nz = 100
+Nz = 101
 Nlambda = 101
 # Simulation time
 t_start = 0.0

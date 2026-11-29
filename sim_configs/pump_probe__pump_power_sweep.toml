@@ -29,7 +29,7 @@ d=65.7e-9    # No esta en el paper directamente. Elegido tal que la probe gain s
 [pump_P_0_1mW.soa_sim_params]
 run_name="pump_power_sweep"
 # Spatial and spectral discretization
-Nz = 100
+Nz = 101
 Nlambda = 101
 # Simulation time
 t_start = 0.0
