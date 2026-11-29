@@ -3,8 +3,7 @@ import numpy as np
 
 from dataclasses import is_dataclass, fields
 from pathlib import Path
-from typing import get_type_hints, get_origin, get_args, Union
-import types
+from typing import get_type_hints, get_args, Self
 
 
 def cli_config(cls):
