@@ -15,6 +15,7 @@ from stdp_photonics.devices import (
 )
 
 from stdp_photonics.results_manager import load_soa_sim_result
+from stdp_photonics.config.toml_config import load_toml_config_as_dict
 
 DEFAULT_OUTDIR = "./out"
 
@@ -42,7 +43,6 @@ class ExperimentSetup:
         cls,
         args,
         sim_params_class: type[SoaSimulationParams],
-        cases_if_missing: list[str],
         timestamp=None,
     ) -> ExperimentSetup:
 
@@ -65,12 +65,6 @@ class ExperimentSetup:
         if outdir:
             outdir = Path(outdir)
 
-        # Cases
-        cases = list(dict.fromkeys(args.cases or cases_if_missing))
-
-        if not cases:
-            raise ValueError("No simulation cases specified.")
-
         # Configuration files
         config_file = args.config_file
 
@@ -83,6 +77,12 @@ class ExperimentSetup:
         soa_material = {}
         soa_dims = {}
         sim_params = {}
+
+        # Cases
+        cases = list(dict.fromkeys(args.cases or load_toml_config_as_dict(sim_params_file)))
+
+        if not cases:
+            raise ValueError("No simulation cases specified.") 
 
         default_case = args.default_case or cases[0]
 
@@ -146,13 +146,15 @@ class ExperimentSetup:
         if not timestamp:
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
 
-        sim_type_name=sim_params["default"].sim_type_name
 
         # Full run name
+        sim_type_name=sim_params["default"].sim_type_name
+        run_name = sim_params["default"].run_name
+        
         if sim_data_dir:
             full_run_name = Path(sim_data_dir).name
-        elif args.run_name:
-            full_run_name = f"{timestamp}__{sim_type_name}__{args.run_name}"
+        elif run_name:
+            full_run_name = f"{timestamp}__{sim_type_name}__{run_name}"
         else:
             full_run_name = f"{timestamp}__{sim_type_name}"
 
@@ -236,40 +238,11 @@ def load_simulation_results_from_dir(
     return results
 
 
-def get_simulation_processed_output_dirs(
-    outdir: Path,
-    filename : str = 'soa_sim_results.npz',
-) -> dict[str, list[Path]]:
-
-    results = {}
-
-    for case_dir in sorted(outdir.iterdir()):
-
-        if not case_dir.is_dir():
-            continue
-
-        case_results = []
-        for run_dir in sorted(case_dir.iterdir()):
-
-            data_file = run_dir / filename
-            if not run_dir.is_dir() or not data_file.is_file():
-                continue
-
-            case_results.append(load_soa_sim_result(run_dir, filename=filename))
-
-        if case_results:
-            results[case_dir.name] = case_results
-
-    return results
-
-
-def add_args_to_parser(parser:ArgumentParser, sim_params_class: type[SoaSimulationParams]):
-
-    parser.add_argument(
-        "--run-name",
-        type=str,
-        default=None,
-    )
+def add_args_to_parser(
+    parser:ArgumentParser, 
+    sim_params_class: type[SoaSimulationParams],
+    default_config_file: Path | str,
+):
 
     parser.add_argument(
         "--cases",
@@ -291,10 +264,10 @@ def add_args_to_parser(parser:ArgumentParser, sim_params_class: type[SoaSimulati
     )
 
     soa_configs_arg_group = parser.add_argument_group("SOA configurations", "Arguments to configure the SOA characteristics and working conditions (these args override the config files values).")
-    sim_params_arg_group = parser.add_argument_group("Simulation configurations", "Arguments to control the simulation, such as spatial and spectral discretization, numer of pulses in sweep, pulse wavelengths, and more (these args override the config files values).")
+    sim_params_arg_group = parser.add_argument_group("Simulation configurations", "Arguments to control the simulation, such as spatial and spectral discretization, number of pulses in sweep, pulse wavelengths, and more (these args override the config files values).")
     config_files_arg_group = parser.add_argument_group("Config files")
 
-    config_files_arg_group.add_argument("--config-file", type=Path, default="./sim_configs/SOA_simulation_Li_2008.toml")
+    config_files_arg_group.add_argument("--config-file", type=Path, default=Path(default_config_file))
     config_files_arg_group.add_argument("--soa-conditions-file", type=Path, default=None)
     config_files_arg_group.add_argument("--soa-material-file", type=Path, default=None)
     config_files_arg_group.add_argument("--soa-dims-file", type=Path, default=None)
@@ -318,5 +291,3 @@ def add_args_to_parser(parser:ArgumentParser, sim_params_class: type[SoaSimulati
         action='store_true',
         help="If present, the processing of the simulation data is ommitted.",
     )
-
-    

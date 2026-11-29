@@ -1,0 +1,109 @@
+[I_0_mA]
+[I_0_mA.soa_conditions]
+I=0
+
+[I_0_mA.soa_material]
+# Transparency
+n0 = 1.0e24          # Transparency carrier concentration, m^-3
+lambda_0 = 1.585e-6  # Transparency wavelength, m
+
+# Modal gain parameters
+a0 = 4.5e-21         # Modal gain parameter, m^2
+a1 = 1.5e18          # Modal gain parameter, m^-3
+a2 = 5.0e-33         # Modal gain parameter, m^4
+
+# Carrier recombination coefficients
+A = 2.0e8             # Defect recombination, s^-1
+B = 3.83e-17          # Spontaneous radiative recombination, m^3/s
+C = 4.0e-41           # Auger recombination, m^6/s
+
+# Loss and spontaneous emission
+alpha = 1.4e4         # Intrinsic material loss, m^-1
+beta_eff = 7.3e-3     # Effective spontaneous emission factor
+
+[I_0_mA.soa_dimensions]
+L=800e-6
+W=1e-6
+d=65.7e-9    # No esta en el paper directamente. Elegido tal que la probe gain sea aprox 20dB
+
+[I_0_mA.soa_sim_params]
+run_name="steady_state_I_sweep"
+# Spatial and spectral discretization
+Nz = 101
+Nlambda = 101
+# Simulation time
+t_start = 0.0
+t_end = 1.5e-9
+# Gain spectrum
+spectrum_wavelength_min = 1500e-9
+spectrum_wavelength_max = 1600e-9
+# Pump
+pump_wavelength = 1551e-9
+pump_power_peak = 0
+pump_pulse_width = 65e-12
+pump_t_peak = 200e-12
+# Probe
+probe_wavelength = 1580e-9
+probe_power = 40e-9
+# Simulation initial condition
+n_initial = 6.6e24
+
+######################
+
+[I_10_mA]
+[I_10_mA.soa_conditions]
+I=10e-3
+
+######################
+
+[I_20_mA]
+[I_20_mA.soa_conditions]
+I=20e-3
+
+######################
+
+[I_30_mA]
+[I_30_mA.soa_conditions]
+I=30e-3
+
+######################
+
+[I_40_mA]
+[I_40_mA.soa_conditions]
+I=40e-3
+
+######################
+
+[I_50_mA]
+[I_50_mA.soa_conditions]
+I=50e-3
+
+######################
+
+[I_60_mA]
+[I_60_mA.soa_conditions]
+I=60e-3
+
+######################
+
+[I_70_mA]
+[I_70_mA.soa_conditions]
+I=70e-3
+
+######################
+
+[I_80_mA]
+[I_80_mA.soa_conditions]
+I=80e-3
+
+######################
+
+[I_90_mA]
+[I_90_mA.soa_conditions]
+I=90e-3
+
+######################
+
+[I_100_mA]
+[I_100_mA.soa_conditions]
+I=100e-3

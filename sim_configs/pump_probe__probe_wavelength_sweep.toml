@@ -1,0 +1,109 @@
+[1500_nm]
+[1500_nm.soa_conditions]
+I=10e-3
+
+[1500_nm.soa_material]
+# Transparency
+n0 = 1.0e24          # Transparency carrier concentration, m^-3
+lambda_0 = 1.585e-6  # Transparency wavelength, m
+
+# Modal gain parameters
+a0 = 4.5e-21         # Modal gain parameter, m^2
+a1 = 1.5e18          # Modal gain parameter, m^-3
+a2 = 5.0e-33         # Modal gain parameter, m^4
+
+# Carrier recombination coefficients
+A = 2.0e8             # Defect recombination, s^-1
+B = 3.83e-17          # Spontaneous radiative recombination, m^3/s
+C = 4.0e-41           # Auger recombination, m^6/s
+
+# Loss and spontaneous emission
+alpha = 1.4e4         # Intrinsic material loss, m^-1
+beta_eff = 7.3e-3     # Effective spontaneous emission factor
+
+[1500_nm.soa_dimensions]
+L=800e-6
+W=1e-6
+d=65.7e-9    # No esta en el paper directamente. Elegido tal que la probe gain sea aprox 20dB
+
+[1500_nm.soa_sim_params]
+# Spatial and spectral discretization
+run_name="probe_wavelength_sweep"
+Nz = 101
+Nlambda = 101
+# Simulation time
+t_start = 0.0
+t_end = 1.5e-9
+# Gain spectrum
+spectrum_wavelength_min = 1500e-9
+spectrum_wavelength_max = 1600e-9
+# Pump
+pump_wavelength = 1570e-9
+pump_power_peak = 5e-3
+pump_pulse_width = 65e-12
+pump_t_peak = 200e-12
+# Probe
+probe_wavelength = 1500e-9
+probe_power = 40e-9
+# Simulation initial condition
+n_initial = 6.6e24
+
+######################
+
+[1510_nm]
+[1510_nm.soa_sim_params]
+probe_wavelength = 1510e-9
+
+######################
+
+[1520_nm]
+[1520_nm.soa_sim_params]
+probe_wavelength = 1520e-9
+
+######################
+
+[1530_nm]
+[1530_nm.soa_sim_params]
+probe_wavelength = 1530e-9
+
+######################
+
+[1540_nm]
+[1540_nm.soa_sim_params]
+probe_wavelength = 1540e-9
+
+######################
+
+[1550_nm]
+[1550_nm.soa_sim_params]
+probe_wavelength = 1550e-9
+
+######################
+
+[1560_nm]
+[1560_nm.soa_sim_params]
+probe_wavelength = 1560e-9
+
+######################
+
+[1570_nm]
+[1570_nm.soa_sim_params]
+probe_wavelength = 1570e-9
+
+######################
+
+[1580_nm]
+[1580_nm.soa_sim_params]
+probe_wavelength = 1580e-9
+
+######################
+
+[1590_nm]
+[1590_nm.soa_sim_params]
+probe_wavelength = 1590e-9
+
+######################
+
+[1600_nm]
+[1600_nm.soa_sim_params]
+probe_wavelength = 1600e-9

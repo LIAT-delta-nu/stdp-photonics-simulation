@@ -31,7 +31,7 @@ from stdp_photonics.plots import (
     plot_pulse_2_delta_t_sweep,
 )
 
-# Cases to be run (can be overriden through cli)
+# The configuration file/s must have 1 or more cases to be run.
 # Each case name corresponds to a toml table in a toml file with the follwing subtables:
 # [soa_material]
 # [soa_conditions]
@@ -48,12 +48,7 @@ from stdp_photonics.plots import (
 # ... (see SoaDimensions dataclass for the values of this section)
 # [case_a.soa_sim_params]
 # ... (see SinglePulseSoaGainSimulationParams dataclass for the values of this section)
-CASES = [
-    "case_a",
-    "case_b", 
-    "case_c", 
-    "case_d",
-]
+
 
 @cli_config
 @toml_config(section="soa_sim_params")
@@ -477,10 +472,10 @@ def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationR
 def main():
 
     parser = ArgumentParser()
-    add_args_to_parser(parser,TwoPulsesSweepSoaSimulationParams)
+    add_args_to_parser(parser,TwoPulsesSweepSoaSimulationParams, "./sim_configs/two_pulses_sweep__example.toml")
     args = parser.parse_args()
 
-    exp_setup = ExperimentSetup.from_args(args, TwoPulsesSweepSoaSimulationParams, CASES)
+    exp_setup = ExperimentSetup.from_args(args, TwoPulsesSweepSoaSimulationParams)
 
     if exp_setup.sim_data_dir:
         results = load_simulation_results_from_dir(exp_setup.sim_data_dir)

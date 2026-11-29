@@ -153,6 +153,7 @@ class SoaDimensions:
 @dataclass
 class SoaSimulationParams(ABC):
     sim_type_name : str = "Generic SOA simulation"
+    run_name : str | None = None
 
     # Spatial and spectral discretization
     Nz: int = 101
@@ -259,6 +260,7 @@ class SoaSimulation():
     def run(self) -> SoaSimulationResult:
         if VERBOSE:
             start_1 = time.perf_counter()
+            print("Starting simulation...")
         solution = solve_ivp(
             fun=self.dn_dt,
             t_span=self.t_span,
@@ -266,6 +268,7 @@ class SoaSimulation():
             method="BDF",
             rtol=1e-10,
             atol=1e0,
+            first_step=10e-12,
         )
         if VERBOSE:
             stop_1 = time.perf_counter()

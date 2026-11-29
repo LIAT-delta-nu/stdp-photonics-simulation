@@ -1,8 +1,8 @@
-[case_Nz_10]
-[case_Nz_10.soa_conditions]
+[case_a]
+[case_a.soa_conditions]
 I=72e-3
 
-[case_Nz_10.soa_material]
+[case_a.soa_material]
 # Transparency
 n0 = 1.0e24          # Transparency carrier concentration, m^-3
 lambda_0 = 1.585e-6  # Transparency wavelength, m
@@ -21,14 +21,15 @@ C = 4.0e-41           # Auger recombination, m^6/s
 alpha = 1.4e4         # Intrinsic material loss, m^-1
 beta_eff = 7.3e-3     # Effective spontaneous emission factor
 
-[case_Nz_10.soa_dimensions]
+[case_a.soa_dimensions]
 L=800e-6
 W=1e-6
 d=65.7e-9    # No esta en el paper directamente. Elegido tal que la probe gain sea aprox 20dB
 
-[case_Nz_10.soa_sim_params]
+[case_a.soa_sim_params]
 # Spatial and spectral discretization
-Nz=10
+run_name="example"
+Nz = 101
 Nlambda = 101
 # Simulation time
 t_start = 0.0
@@ -49,29 +50,35 @@ n_initial = 6.6e24
 
 ######################
 
-[case_Nz_100]
-[case_Nz_100.soa_conditions]
-[case_Nz_100.soa_material]
-[case_Nz_100.soa_dimensions]
-[case_Nz_100.soa_sim_params]
-Nz=100
+[case_b]
+[case_b.soa_conditions]
+I=87.6e-3
+[case_b.soa_material]
+lambda_0 = 1.585e-6  # Transparency wavelength, m
+[case_b.soa_dimensions]
+L=1200e-6
+[case_b.soa_sim_params]
 
 ######################
 
-[case_Nz_1000]
-[case_Nz_1000.soa_conditions]
-[case_Nz_1000.soa_material]
-[case_Nz_1000.soa_dimensions]
-[case_Nz_1000.soa_sim_params]
-Nz=1000
+[case_c]
+[case_c.soa_conditions]
+I=106.5e-3
+[case_c.soa_material]
+lambda_0 = 1.595e-6  # Transparency wavelength, m
+[case_c.soa_dimensions]
+L=1600e-6
+[case_c.soa_sim_params]
 
 ######################
 
-[case_Nz_10000]
-[case_Nz_10000.soa_conditions]
-[case_Nz_10000.soa_material]
-[case_Nz_10000.soa_dimensions]
-[case_Nz_10000.soa_sim_params]
-Nz=10000
+[case_d]
+[case_d.soa_conditions]
+I=120.8e-3
+[case_d.soa_material]
+lambda_0 = 1.6e-6  # Transparency wavelength, m
+[case_d.soa_dimensions]
+L=2000e-6
+[case_d.soa_sim_params]
 
 ######################

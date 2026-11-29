@@ -95,14 +95,14 @@ The simulation can read configurations from a config file in toml format:
 two-pulses-sweep --config-file <path to config file>
 ```
 
-An example config file is located in `.\sim_configs\SOA_simulation_Li_2008_two_pulses_sweep_example.toml`. For example, to execute the simulation with this configuration file, run:
+An example config file is located in `.\sim_configs\two_pulses_sweep__example.toml`. For example, to execute the simulation with this configuration file, run:
 
 ```
-two-pulses-sweep --config-file sim_configs\SOA_simulation_Li_2008_two_pulses_sweep_example.toml
+two-pulses-sweep --config-file sim_configs\two_pulses_sweep__example.toml
 ```
 
 Configurations can also be specified through command-line arguments. The configuration values passed by command-line arguments override the ones specified in the config file. For example, the following command runs the simulation with all the configurations of the example config file, except Nz, where the value 1001 is used instead of the one in the config file:
 
 ```
-two-pulses-sweep --config-file sim_configs\SOA_simulation_Li_2008_two_pulses_sweep_example.toml --Nz 1001
+two-pulses-sweep --config-file sim_configs\two_pulses_sweep__example.toml --Nz 1001
 ```

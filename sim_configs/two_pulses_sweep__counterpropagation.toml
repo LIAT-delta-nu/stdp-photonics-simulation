@@ -1,8 +1,8 @@
-[case_a]
-[case_a.soa_conditions]
+[co_propagation]
+[co_propagation.soa_conditions]
 I=72e-3
 
-[case_a.soa_material]
+[co_propagation.soa_material]
 # Transparency
 n0 = 1.0e24          # Transparency carrier concentration, m^-3
 lambda_0 = 1.585e-6  # Transparency wavelength, m
@@ -21,14 +21,15 @@ C = 4.0e-41           # Auger recombination, m^6/s
 alpha = 1.4e4         # Intrinsic material loss, m^-1
 beta_eff = 7.3e-3     # Effective spontaneous emission factor
 
-[case_a.soa_dimensions]
+[co_propagation.soa_dimensions]
 L=800e-6
 W=1e-6
 d=65.7e-9    # No esta en el paper directamente. Elegido tal que la probe gain sea aprox 20dB
 
-[case_a.soa_sim_params]
+[co_propagation.soa_sim_params]
+run_name="counterpropagation"
 # Spatial and spectral discretization
-Nz=21
+Nz=101
 Nlambda = 101
 # Simulation time
 t_start = 0.0
@@ -53,34 +54,6 @@ pulse_2_t_peak_min = 300e-12
 pulse_2_t_peak_max = 1000e-12
 pulse_2_t_peak_N = 8
 
-[case_b]
-[case_b.soa_conditions]
-I=52e-3
-
-[case_b.soa_material]
-
-[case_b.soa_dimensions]
-
-[case_b.soa_sim_params]
-
-
-[case_c]
-[case_c.soa_conditions]
-I=22e-3
-
-[case_c.soa_material]
-
-[case_c.soa_dimensions]
-
-[case_c.soa_sim_params]
-
-
-[case_d]
-[case_d.soa_conditions]
-I=0
-
-[case_d.soa_material]
-
-[case_d.soa_dimensions]
-
-[case_d.soa_sim_params]
+[counter_propagation]
+[counter_propagation.soa_sim_params]
+pulse_2_forward = false
