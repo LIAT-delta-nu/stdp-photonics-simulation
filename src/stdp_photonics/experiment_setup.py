@@ -149,10 +149,11 @@ class ExperimentSetup:
         sim_type_name=sim_params["default"].sim_type_name
 
         # Full run name
+        run_name = args.run_name if args.run_name is not None else sim_params[default_case].run_name
         if sim_data_dir:
             full_run_name = Path(sim_data_dir).name
-        elif args.run_name:
-            full_run_name = f"{timestamp}__{sim_type_name}__{args.run_name}"
+        elif run_name:
+            full_run_name = f"{timestamp}__{sim_type_name}__{run_name}"
         else:
             full_run_name = f"{timestamp}__{sim_type_name}"
 
@@ -243,12 +244,6 @@ def add_args_to_parser(
 ):
 
     parser.add_argument(
-        "--run-name",
-        type=str,
-        default=None,
-    )
-
-    parser.add_argument(
         "--cases",
         type=str,
         nargs="+",
@@ -268,7 +263,7 @@ def add_args_to_parser(
     )
 
     soa_configs_arg_group = parser.add_argument_group("SOA configurations", "Arguments to configure the SOA characteristics and working conditions (these args override the config files values).")
-    sim_params_arg_group = parser.add_argument_group("Simulation configurations", "Arguments to control the simulation, such as spatial and spectral discretization, numer of pulses in sweep, pulse wavelengths, and more (these args override the config files values).")
+    sim_params_arg_group = parser.add_argument_group("Simulation configurations", "Arguments to control the simulation, such as spatial and spectral discretization, number of pulses in sweep, pulse wavelengths, and more (these args override the config files values).")
     config_files_arg_group = parser.add_argument_group("Config files")
 
     config_files_arg_group.add_argument("--config-file", type=Path, default=Path(default_config_file))

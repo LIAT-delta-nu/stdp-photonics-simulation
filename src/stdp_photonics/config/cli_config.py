@@ -28,14 +28,14 @@ def cli_config(cls):
             elif float in types_to_check:
                 arg_type = float
 
+            elif str in types_to_check:
+                arg_type = str
+
             elif (
                 np.ndarray in types_to_check
                 or dict in types_to_check
                 or list in types_to_check
             ):
-                arg_type = Path
-
-            else:
                 continue
 
             parser.add_argument(

@@ -153,6 +153,7 @@ class SoaDimensions:
 @dataclass
 class SoaSimulationParams(ABC):
     sim_type_name : str = "Generic SOA simulation"
+    run_name : str | None = None
 
     # Spatial and spectral discretization
     Nz: int = 101
