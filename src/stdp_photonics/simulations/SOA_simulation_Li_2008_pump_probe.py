@@ -25,7 +25,7 @@ import stdp_photonics.signals.signals as signals
 from stdp_photonics.spectrum.spectrum import DiscreteSpectrum
 from stdp_photonics.plots import plot_carrier_density, plot_probe_gain_dB, plot_signal_output, plot_modal_gain_minus_alpha
 from stdp_photonics.experiment_setup import ExperimentSetup, add_args_to_parser
-from stdp_photonics.results_manager import save_configs, save_soa_sim_result
+from stdp_photonics.results_manager import save_configs, save_soa_sim_result, create_processed_dir
 
 # The configuration file/s must have 1 or more cases to be run.
 # Each case name corresponds to a toml table in a toml file with the follwing subtables:
@@ -112,7 +112,7 @@ def simulate(exp_setup : ExperimentSetup):
         soa_dims = exp_setup.soa_dims[case]
         sim_params_base = exp_setup.sim_params[case]
 
-        save_dir = Path(OUTDIR) / exp_setup.full_run_name / case 
+        save_dir = exp_setup.outdir / exp_setup.full_run_name / case 
         save_configs(soa_conditions, soa_material, soa_dims, sim_params_base, save_dir)
 
         #########################################
@@ -213,14 +213,8 @@ def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationR
         pump_input_measurements = signals.measure_pulse(pump_input_power, t_eval)
         pump_output_measurements = signals.measure_pulse(pump_output_power, t_eval)
 
-        # ============================================================
-        # Save configs
-        # ============================================================
-        save_dir = Path(OUTDIR) / exp_setup.full_run_name / str(case)
+        save_dir = create_processed_dir(exp_setup.outdir / exp_setup.full_run_name / case)
         save_dir.mkdir(parents=True, exist_ok=True)
-
-        save_dir = Path(OUTDIR) / exp_setup.full_run_name / case 
-        save_configs(soa_conditions, soa_material, soa_dims, sim_params_base, save_dir)
 
         # ============================================================
         # Save num results
