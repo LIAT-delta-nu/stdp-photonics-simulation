@@ -146,10 +146,11 @@ class ExperimentSetup:
         if not timestamp:
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
 
-        sim_type_name=sim_params["default"].sim_type_name
 
         # Full run name
-        run_name = args.run_name if args.run_name is not None else sim_params[default_case].run_name
+        sim_type_name=sim_params["default"].sim_type_name
+        run_name = sim_params["default"].run_name
+        
         if sim_data_dir:
             full_run_name = Path(sim_data_dir).name
         elif run_name:

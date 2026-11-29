@@ -27,6 +27,7 @@ W=1e-6
 d=65.7e-9    # No esta en el paper directamente. Elegido tal que la probe gain sea aprox 20dB
 
 [case_a.soa_sim_params]
+run_name="example"
 # Spatial and spectral discretization
 Nz=21
 Nlambda = 101
