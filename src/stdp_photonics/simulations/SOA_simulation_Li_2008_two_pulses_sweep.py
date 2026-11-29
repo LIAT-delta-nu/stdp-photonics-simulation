@@ -388,32 +388,6 @@ def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationR
             )
 
             ###
-            # Modal gain and loss
-            ###
-
-            plot_modal_gain_minus_alpha(
-                n_min=np.min(n),
-                n_max=np.max(n),
-                wavelength_min=sim_params.spectrum_wavelength_min,
-                wavelength_max=sim_params.spectrum_wavelength_max,
-                modal_gain=soa_material.modal_gain,
-                alpha = soa_material.alpha,
-                title="gm(n,λ)-α",
-                outfile=save_dir / "modal_gain_minus_alpha.svg",
-            )
-
-            plot_modal_gain_minus_alpha(
-                n_min=np.min(n),
-                n_max=np.max(n),
-                wavelength_min=spectrum.min,
-                wavelength_max=spectrum.max,
-                modal_gain=soa_material.modal_gain,
-                alpha = 0,
-                title="gm(n,λ)",
-                outfile=save_dir / "modal_gain.svg",
-            )
-
-            ###
             # Carrier density
             ###
             plot_carrier_density(
@@ -466,6 +440,30 @@ def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationR
             delta_t_peaks,
             figsize=(6.0, 4.0),
             outfile=save_dir / "2_pulses_sweep.svg"
+        )
+
+        # Modal gain and loss
+
+        plot_modal_gain_minus_alpha(
+            n_min=np.min(n),
+            n_max=np.max(n),
+            wavelength_min=sim_params.spectrum_wavelength_min,
+            wavelength_max=sim_params.spectrum_wavelength_max,
+            modal_gain=soa_material.modal_gain,
+            alpha = soa_material.alpha,
+            title="gm(n,λ)-α",
+            outfile=save_dir / "modal_gain_minus_alpha.svg",
+        )
+
+        plot_modal_gain_minus_alpha(
+            n_min=np.min(n),
+            n_max=np.max(n),
+            wavelength_min=spectrum.min,
+            wavelength_max=spectrum.max,
+            modal_gain=soa_material.modal_gain,
+            alpha = 0,
+            title="gm(n,λ)",
+            outfile=save_dir / "modal_gain.svg",
         )
 
 
