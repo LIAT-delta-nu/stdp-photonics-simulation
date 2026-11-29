@@ -165,7 +165,7 @@ def simulate(exp_setup : ExperimentSetup):
 def main():
 
     parser = ArgumentParser()
-    add_args_to_parser(parser, PumpProbeSoaSimulationParams, "./sim_configs/pump_probe_example.toml")
+    add_args_to_parser(parser, PumpProbeSoaSimulationParams, "./sim_configs/pump_probe__example.toml")
 
     args = parser.parse_args()
 

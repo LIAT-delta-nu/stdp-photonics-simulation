@@ -153,7 +153,7 @@ def build_parser():
         nargs="+",
         default=None,
     )
-    parser.add_argument("--config-file", type=Path, default="./sim_configs/two_pulses_example.toml")
+    parser.add_argument("--config-file", type=Path, default="./sim_configs/two_pulses__example.toml")
     parser.add_argument("--soa-conditions-file", type=Path, default=None)
     parser.add_argument("--soa-material-file", type=Path, default=None)
     parser.add_argument("--soa-dims-file", type=Path, default=None)
@@ -166,8 +166,7 @@ def main():
     parser = build_parser()
     args = parser.parse_args()
 
-    if args.run_name:
-        run_name = args.run_name
+    run_name = args.run_name
 
     cases = args.cases if args.cases else CASES
     default_case = args.default_case if args.default_case else cases[0]
