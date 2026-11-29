@@ -168,8 +168,6 @@ def main():
 
     if args.run_name:
         run_name = args.run_name
-    else:
-        run_name = input("Enter run name and press enter (if no run name is wanted just press enter):\n")
 
     cases = args.cases if args.cases else CASES
     default_case = args.default_case if args.default_case else cases[0]
