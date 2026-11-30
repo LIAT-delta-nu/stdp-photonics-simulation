@@ -27,6 +27,7 @@ from stdp_photonics.plots import (
     plot_input_output,
     plot_modal_gain_minus_alpha, 
     plot_energy_vs_delta_t,
+    plot_peak_power_vs_delta_t,
     plot_2_pulses,
     plot_pulse_2_delta_t_sweep,
 )
@@ -424,12 +425,19 @@ def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationR
         save_dir.mkdir(parents=True, exist_ok=True)
 
         energies_pulse_2 = [v["output_pulse_2_measurements"]["energy"] for v in case_pulse_measurements.values()]
+        peak_powers_pulse_2 = [v["output_pulse_2_measurements"]["P_peak"] for v in case_pulse_measurements.values()]
         delta_t_peaks = sim_params_base.pulse_2_t_peak_sweep - sim_params_base.pulse_1_t_peak
 
         plot_energy_vs_delta_t(
             energy=energies_pulse_2, 
             delta_t=delta_t_peaks,
             outfile=save_dir / "energy_vs_delta_t.svg"
+        )
+
+        plot_peak_power_vs_delta_t(
+            peak_power=peak_powers_pulse_2, 
+            delta_t=delta_t_peaks,
+            outfile=save_dir / "peak_power_vs_delta_t.svg"
         )
 
         ts_minus_t1 = [t - sim_params_base.pulse_1_t_peak for t in case_t.values()]

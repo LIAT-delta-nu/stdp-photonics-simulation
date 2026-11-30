@@ -304,7 +304,7 @@ def plot_modal_gain_minus_alpha_mesh(
     cs = ax.contour(N, Lambdas, M, colors='k')
     ax.clabel(cs)
 
-    ax.tick_params(axis="x", labelrotation=45)
+    ax.tick_params(axis="x", labelrotation=45, which="both")
 
     if outfile:
         fig.savefig(outfile)
@@ -344,9 +344,9 @@ def plot_modal_gain_minus_alpha(
 # Plot pulse energy vs delta t
 # ============================================================
 
-@standard_x_vs_y_plot(default_title="Pulse energy vs. Δt", default_y_label="Energy [μJ]", default_x_label="Δt [ps]")
-def plot_energy_vs_delta_t( delta_t, energy, ax: Axes):
-    energy_uJ = np.array(energy)*1e6
+@standard_x_vs_y_plot(default_title="Pulse energy vs. Δt", default_y_label="Energy [pJ]", default_x_label="Δt [ps]")
+def plot_energy_vs_delta_t(delta_t, energy, ax: Axes):
+    energy_uJ = np.array(energy)*1e12
     delta_t_ps = np.array(delta_t)*1e12
     ax.plot(delta_t_ps, energy_uJ, marker='s')
 
@@ -354,11 +354,11 @@ def plot_energy_vs_delta_t( delta_t, energy, ax: Axes):
 # Plot pulse peak power vs delta t
 # ============================================================
 
-@standard_x_vs_y_plot(default_title="Pulse peak power vs. Δt", default_y_label="Power [mWJ]", default_x_label="Δt [ps]")
-def plot_energy_vs_delta_t(delta_t, energy, ax: Axes):
-    energy_uJ = np.array(energy)*1e6
+@standard_x_vs_y_plot(default_title="Pulse peak power vs. Δt", default_y_label="Peak power [mW]", default_x_label="Δt [ps]")
+def plot_peak_power_vs_delta_t(delta_t, peak_power, ax: Axes):
+    peak_power_mW = np.array(peak_power)*1e3
     delta_t_ps = np.array(delta_t)*1e12
-    ax.plot(delta_t_ps, energy_uJ, marker='s')
+    ax.plot(delta_t_ps, peak_power_mW, marker='s')
 
 @standard_x_vs_y_plot(default_y_label='Power [W]', default_x_label='time [ps]')
 def plot_input_output(
