@@ -304,7 +304,7 @@ def plot_modal_gain_minus_alpha_mesh(
     cs = ax.contour(N, Lambdas, M, colors='k')
     ax.clabel(cs)
 
-    ax.tick_params(axis="x", labelrotation=45)
+    ax.tick_params(axis="x", labelrotation=45, which="both")
 
     if outfile:
         fig.savefig(outfile)
