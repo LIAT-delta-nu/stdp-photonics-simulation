@@ -4,3 +4,5 @@
 **/out_2/
 .vscode/
 **.egg-info
+sim_configs/*
+!sim_configs/examples/
