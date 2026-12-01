@@ -15,6 +15,7 @@ dependencies = [
 pump-probe = "stdp_photonics.simulations.SOA_simulation_Li_2008_pump_probe:main"
 two-pulses = "stdp_photonics.simulations.SOA_simulation_Li_2008_two_pulses:main"
 two-pulses-sweep = "stdp_photonics.simulations.SOA_simulation_Li_2008_two_pulses_sweep:main"
+modal-gain = "stdp_photonics.modal_gain_Li_2008:main"
 
 [build-system]
 requires = ["setuptools >= 77.0.3"]
