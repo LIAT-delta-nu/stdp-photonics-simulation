@@ -41,7 +41,7 @@ def toml_config(section: str | None = None):
 
             return self
 
-        def to_toml(self, path: str | Path, section: str=section):
+        def to_toml(self, path: str | Path, section: str=section, case: str="case"):
             path = Path(path)
             if path.exists():
                 with path.open("rb") as field:
@@ -49,11 +49,12 @@ def toml_config(section: str | None = None):
             else:
                 data = {}
 
-            section_table = data.setdefault(section, {})
+            case_table = data.setdefault(case, {})
+            subsection_table = case_table.setdefault(section, {})
 
             for field in fields(self):
                 if isinstance(getattr(self, field.name), (int, float, str, bool, list, tuple, dict)):
-                    section_table[field.name]= getattr(self, field.name)
+                    subsection_table[field.name]= getattr(self, field.name)
 
             with open(path, "wb") as f:
                 tomli_w.dump(data, f)

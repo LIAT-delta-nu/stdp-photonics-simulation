@@ -95,10 +95,12 @@ class PumpProbeSoaSimulationParams(SoaSimulationParams):
         )
         return [probe_signal]
 
+
 def simulate(exp_setup : ExperimentSetup):
     
     results : dict[str, dict[str, SoaSimulationResult]] = {}
 
+    save_dir = exp_setup.outdir / exp_setup.full_run_name 
     for case in exp_setup.cases:
         if VERBOSE:
             print(case)
@@ -112,8 +114,9 @@ def simulate(exp_setup : ExperimentSetup):
         soa_dims = exp_setup.soa_dims[case]
         sim_params_base = exp_setup.sim_params[case]
 
-        save_dir = exp_setup.outdir / exp_setup.full_run_name / case 
-        save_configs(soa_conditions, soa_material, soa_dims, sim_params_base, save_dir)
+        case_save_dir = exp_setup.outdir / exp_setup.full_run_name / case 
+        save_configs(soa_conditions, soa_material, soa_dims, sim_params_base, save_dir, case)
+        save_configs(soa_conditions, soa_material, soa_dims, sim_params_base, case_save_dir, case)
 
         #########################################
         # Simulation to find initial condition  #
@@ -153,21 +156,9 @@ def simulate(exp_setup : ExperimentSetup):
         # Run main simulation
         result_sim_main = sim_main.run()
         results[case] = result_sim_main
-        save_soa_sim_result(result_sim_main, save_dir=save_dir)
+        save_soa_sim_result(result_sim_main, save_dir=case_save_dir)
 
     return results
-
-def main():
-
-    parser = ArgumentParser()
-    add_args_to_parser(parser, PumpProbeSoaSimulationParams, "./sim_configs/examples/pump_probe__example.toml")
-
-    args = parser.parse_args()
-
-    exp_setup = ExperimentSetup.from_args(args, PumpProbeSoaSimulationParams)
-
-    results = simulate(exp_setup)
-    process(exp_setup, results)
 
 
 def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationResult]]):
@@ -354,6 +345,19 @@ def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationR
             outfile=save_dir / "pump_input_output_normalized.svg",
             show=False,
         )
+
+
+def main():
+
+    parser = ArgumentParser()
+    add_args_to_parser(parser, PumpProbeSoaSimulationParams, "./sim_configs/examples/pump_probe__example.toml")
+
+    args = parser.parse_args()
+
+    exp_setup = ExperimentSetup.from_args(args, PumpProbeSoaSimulationParams)
+
+    results = simulate(exp_setup)
+    process(exp_setup, results)
 
 
 if __name__ == '__main__':
