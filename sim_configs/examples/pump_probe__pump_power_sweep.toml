@@ -1,8 +1,8 @@
-[pump_P_0_1mW]
-[pump_P_0_1mW.soa_conditions]
+[pump_pulse_P_0_1mW]
+[pump_pulse_P_0_1mW.soa_conditions]
 I=70e-3
 
-[pump_P_0_1mW.soa_material]
+[pump_pulse_P_0_1mW.soa_material]
 # Transparency
 n0 = 1.0e24          # Transparency carrier concentration, m^-3
 lambda_0 = 1.585e-6  # Transparency wavelength, m
@@ -21,13 +21,13 @@ C = 4.0e-41           # Auger recombination, m^6/s
 alpha = 1.4e4         # Intrinsic material loss, m^-1
 beta_eff = 7.3e-3     # Effective spontaneous emission factor
 
-[pump_P_0_1mW.soa_dimensions]
+[pump_pulse_P_0_1mW.soa_dimensions]
 L=800e-6
 W=1e-6
 d=65.7e-9    # No esta en el paper directamente. Elegido tal que la probe gain sea aprox 20dB
 
-[pump_P_0_1mW.soa_sim_params]
-run_name="pump_power_sweep"
+[pump_pulse_P_0_1mW.soa_sim_params]
+run_name="pump_pulse_power_sweep"
 # Spatial and spectral discretization
 Nz = 101
 Nlambda = 101
@@ -38,10 +38,10 @@ t_end = 1.5e-9
 spectrum_wavelength_min = 1500e-9
 spectrum_wavelength_max = 1600e-9
 # Pump
-pump_wavelength = 1551e-9
-pump_power_peak = 0.1e-3
+pump_pulse_wavelength = 1551e-9
+pump_pulse_power_peak = 0.1e-3
 pump_pulse_width = 65e-12
-pump_t_peak = 200e-12
+pump_pulse_t_peak = 200e-12
 # Probe
 probe_wavelength = 1580e-9
 probe_power = 40e-9
@@ -50,29 +50,29 @@ n_initial = 6.6e24
 
 ######################
 
-[pump_P_0_3mW]
-[pump_P_0_3mW.soa_sim_params]
-pump_power_peak=0.3e-3
+[pump_pulse_P_0_3mW]
+[pump_pulse_P_0_3mW.soa_sim_params]
+pump_pulse_power_peak=0.3e-3
 ######################
 
-[pump_P_0_5mW]
-[pump_P_0_5mW.soa_sim_params]
-pump_power_peak=0.5e-3
-
-######################
-
-[pump_P_1_0mW]
-[pump_P_1_0mW.soa_sim_params]
-pump_power_peak=1.0e-3
+[pump_pulse_P_0_5mW]
+[pump_pulse_P_0_5mW.soa_sim_params]
+pump_pulse_power_peak=0.5e-3
 
 ######################
 
-[pump_P_3_0mW]
-[pump_P_3_0mW.soa_sim_params]
-pump_power_peak=3.0e-3
+[pump_pulse_P_1_0mW]
+[pump_pulse_P_1_0mW.soa_sim_params]
+pump_pulse_power_peak=1.0e-3
 
 ######################
 
-[pump_P_5_0mW]
-[pump_P_5_0mW.soa_sim_params]
-pump_power_peak=5.0e-3
+[pump_pulse_P_3_0mW]
+[pump_pulse_P_3_0mW.soa_sim_params]
+pump_pulse_power_peak=3.0e-3
+
+######################
+
+[pump_pulse_P_5_0mW]
+[pump_pulse_P_5_0mW.soa_sim_params]
+pump_pulse_power_peak=5.0e-3

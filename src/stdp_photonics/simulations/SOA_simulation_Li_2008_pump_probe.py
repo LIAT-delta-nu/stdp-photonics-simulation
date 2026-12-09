@@ -6,8 +6,6 @@ import numpy as np
 import csv
 from dataclasses import dataclass
 from argparse import ArgumentParser
-if VERBOSE:
-    import time
 
 from stdp_photonics.config import toml_config, cli_config
 import copy
@@ -49,10 +47,10 @@ class PumpProbeSoaSimulationParams(SoaSimulationParams):
     sim_type_name : str = "pump_probe"
 
     # Pump
-    pump_wavelength: float = 1551e-9
-    pump_power_peak: float = 5e-3
+    pump_pulse_wavelength: float = 1551e-9
+    pump_pulse_power_peak: float = 5e-3
     pump_pulse_width: float = 65e-12
-    pump_t_peak: float = 200e-12
+    pump_pulse_t_peak: float = 200e-12
 
     # Probe
     probe_wavelength: float = 1580e-9
@@ -63,20 +61,20 @@ class PumpProbeSoaSimulationParams(SoaSimulationParams):
         # Pump (forward)
         ## Note: local vars are used to force lambda to bind to the local vars by value and not to self by reference
         ## Therefore, if self.power_peak, self.pulse_width, etc. changes, the lambda stays the same
-        pump_power_peak=self.pump_power_peak
+        pump_pulse_power_peak=self.pump_pulse_power_peak
         pump_pulse_width=self.pump_pulse_width
-        pump_t_peak=self.pump_t_peak
-        pump_wavelength=self.pump_wavelength
-        pump_signal = self.spectrum.monochromatic_signal_to_full_spectrum(
+        pump_pulse_t_peak=self.pump_pulse_t_peak
+        pump_pulse_wavelength=self.pump_pulse_wavelength
+        pump_pulse_signal = self.spectrum.monochromatic_signal_to_full_spectrum(
             signal_power=lambda t : signals.gaussian_pulse(
                 t,
-                power_peak=pump_power_peak,
+                power_peak=pump_pulse_power_peak,
                 pulse_width=pump_pulse_width,
-                t_peak=pump_t_peak,
+                t_peak=pump_pulse_t_peak,
             ),
-            spectral_position=pump_wavelength
+            spectral_position=pump_pulse_wavelength
         )
-        return [pump_signal]
+        return [pump_pulse_signal]
 
     @property
     def input_signals_backward_list(self):
@@ -111,7 +109,7 @@ def simulate(exp_setup : ExperimentSetup):
         sim_params_initial_condition = copy.copy(sim_params_base)
         sim_params_initial_condition.t_start = 0
         sim_params_initial_condition.t_end = 3e-3
-        sim_params_initial_condition.pump_power_peak = 0.0
+        sim_params_initial_condition.pump_pulse_power_peak = 0.0
 
         sim_initial_condition = SoaSimulation(
             sim_params=sim_params_initial_condition,
@@ -202,13 +200,13 @@ def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationR
         probe_gain_dB = np.array([10*np.log10(p_out/probe_power) for p_out in probe_output_power_minus_ase])
 
         # Pump pulse
-        pump_spectrum_idx = spectrum.get_index(sim_params.pump_wavelength)
+        pump_pulse_spectrum_idx = spectrum.get_index(sim_params.pump_pulse_wavelength)
 
-        pump_input_power = power_forward_by_wavelength[:, 0, pump_spectrum_idx]     # pump is propagated forwards
-        pump_output_power = power_forward_by_wavelength[:, -1, pump_spectrum_idx]     # pump is propagated forwards
+        pump_pulse_input_power = power_forward_by_wavelength[:, 0, pump_pulse_spectrum_idx]     # pump is propagated forwards
+        pump_pulse_output_power = power_forward_by_wavelength[:, -1, pump_pulse_spectrum_idx]     # pump is propagated forwards
 
-        pump_input_measurements = signals.measure_pulse(pump_input_power, t_eval)
-        pump_output_measurements = signals.measure_pulse(pump_output_power, t_eval)
+        pump_pulse_input_measurements = signals.measure_pulse(pump_pulse_input_power, t_eval)
+        pump_pulse_output_measurements = signals.measure_pulse(pump_pulse_output_power, t_eval)
 
         save_dir = create_processed_dir(exp_setup.outdir / exp_setup.full_run_name / case)
         save_dir.mkdir(parents=True, exist_ok=True)
@@ -226,8 +224,8 @@ def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationR
         np.savez(
             save_dir / "pump_and_probe_powers_and_gain.csv",
                 t=t_eval,
-                pump_input_power_W=pump_input_power,
-                pump_output_power_W=pump_output_power,
+                pump_input_power_W=pump_pulse_input_power,
+                pump_output_power_W=pump_pulse_output_power,
                 probe_input_power_W=probe_input_power,
                 probe_output_power_W=probe_output_power,
                 probe_gain_dB=probe_gain_dB,
@@ -241,8 +239,8 @@ def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationR
                 arr[:, np.newaxis]
                 for arr in (
                     t_eval,
-                    pump_input_power,
-                    pump_output_power,
+                    pump_pulse_input_power,
+                    pump_pulse_output_power,
                     probe_input_power,
                     probe_output_power,
                     probe_gain_dB,
@@ -257,18 +255,18 @@ def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationR
             header="t[s], Pump input power [W], Pump output power [W], Probe input power [W], Probe output power [W], Probe gain [dB]"
         )
 
-        pump_input_measurements["name"] = "input"
-        pump_output_measurements["name"] = "output"
+        pump_pulse_input_measurements["name"] = "input"
+        pump_pulse_output_measurements["name"] = "output"
 
-        pump_measurements = [
-            pump_input_measurements,
-            pump_output_measurements,
+        pump_pulse_measurements = [
+            pump_pulse_input_measurements,
+            pump_pulse_output_measurements,
         ]
 
         with open(save_dir / "pump_pulse_info.csv", "w", newline="") as f:
-            writer = csv.DictWriter(f, fieldnames=pump_measurements[0].keys())
+            writer = csv.DictWriter(f, fieldnames=pump_pulse_measurements[0].keys())
             writer.writeheader()
-            writer.writerows(pump_measurements)
+            writer.writerows(pump_pulse_measurements)
 
         # ============================================================
         # Create and save plots
@@ -308,8 +306,8 @@ def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationR
         plot_probe_gain_dB(
             t_eval, 
             probe_gain_dB=probe_gain_dB,
-            signal_power_input=pump_input_power,
-            signal_power_output=pump_output_power,
+            signal_power_input=pump_pulse_input_power,
+            signal_power_output=pump_pulse_output_power,
             show=False,
             outfile=save_dir / "probe_gain_dB.svg",
         )
@@ -317,38 +315,38 @@ def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationR
         ### Pump input and output ###
         _, ax = plot_signal_output(
             t_eval,
-            pump_input_power,
+            pump_pulse_input_power,
             label="Input",
-            # outfile=save_dir / "pump_input_output.svg",
+            # outfile=save_dir / "pump_pulse_input_output.svg",
             show=False,
         )
 
         plot_signal_output(
             t_eval,
-            pump_output_power,
+            pump_pulse_output_power,
             ax=ax,
             label="Output",
             title="Pump signal",
-            outfile=save_dir / "pump_input_output.svg",
+            outfile=save_dir / "pump_pulse_input_output.svg",
             show=False,
         )
 
         ### Pump input and output (normalized) ###
         _, ax = plot_signal_output(
             t_eval,
-            pump_input_power/max(pump_input_power),
+            pump_pulse_input_power/max(pump_pulse_input_power),
             label="Input",
             title="Pump signal",
-            # outfile=save_dir / "pump_input_output.svg",
+            # outfile=save_dir / "pump_pulse_input_output.svg",
             show=False,
         )
         plot_signal_output(
             t_eval,
-            pump_output_power/max(pump_output_power),
+            pump_pulse_output_power/max(pump_pulse_output_power),
             ax=ax,
             label="Output",
             ylabel="Normalized power [a.u.]",
-            outfile=save_dir / "pump_input_output_normalized.svg",
+            outfile=save_dir / "pump_pulse_input_output_normalized.svg",
             show=False,
         )
 
