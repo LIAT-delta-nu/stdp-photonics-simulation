@@ -179,6 +179,7 @@ def simulate(exp_setup : ExperimentSetup) -> dict[str, dict[str, SoaSimulationRe
     
     results : dict[str, dict[str, SoaSimulationResult]] = {}
     
+    save_dir = exp_setup.outdir / exp_setup.full_run_name 
     for case in exp_setup.cases:
         if VERBOSE:
             print(f"{case}: running simulation")
@@ -190,8 +191,9 @@ def simulate(exp_setup : ExperimentSetup) -> dict[str, dict[str, SoaSimulationRe
         soa_dims = exp_setup.soa_dims[case]
         sim_params_base = exp_setup.sim_params[case]
 
-        save_dir = exp_setup.outdir / exp_setup.full_run_name / case 
-        save_configs(soa_conditions, soa_material, soa_dims, sim_params_base, save_dir)
+        case_save_dir = exp_setup.outdir / exp_setup.full_run_name / case 
+        save_configs(soa_conditions, soa_material, soa_dims, sim_params_base, save_dir, case)
+        save_configs(soa_conditions, soa_material, soa_dims, sim_params_base, case_save_dir, case)
 
         #########################################
         # Simulation to find initial condition  #
@@ -243,9 +245,9 @@ def simulate(exp_setup : ExperimentSetup) -> dict[str, dict[str, SoaSimulationRe
             # Save and return simulation results             #
             ##################################################
 
-            save_dir = exp_setup.outdir / exp_setup.full_run_name / case / single_run_name
-            save_dir.mkdir(parents=True, exist_ok=True)
-            save_soa_sim_result(sim_result_main, save_dir=save_dir)
+            single_run_save_dir = exp_setup.outdir / exp_setup.full_run_name / case / single_run_name
+            single_run_save_dir.mkdir(parents=True, exist_ok=True)
+            save_soa_sim_result(sim_result_main, save_dir=single_run_save_dir)
 
     return results
 
@@ -277,8 +279,8 @@ def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationR
         for i, (single_run_name, result) in enumerate(case_results.items()):
             sim_params = copy.copy(sim_params_base)
             sim_params.i = i
-            save_dir = create_processed_dir(case_save_dir / single_run_name)
-            save_dir.mkdir(parents=True, exist_ok=True)
+            single_run_processed_save_dir = create_processed_dir(case_save_dir / single_run_name)
+            single_run_processed_save_dir.mkdir(parents=True, exist_ok=True)
             
             ###
             # Get SOA power (forward and backward) for all t, z, and wavelength:
@@ -332,7 +334,7 @@ def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationR
 
             save_pulse_measurements(
                 pulse_measurements=single_run_pulse_measurements,
-                save_dir=save_dir,
+                save_dir=single_run_processed_save_dir,
                 filename="P_pulses_input_output",
             )
 
@@ -356,14 +358,14 @@ def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationR
                 output=output_power_forward,
                 t=t_eval,
                 title="Input and output (forward propagation)",
-                outfile=save_dir / "power_forward_propagation.svg",
+                outfile=single_run_processed_save_dir / "power_forward_propagation.svg",
             )
             plot_input_output(
                 input=input_power_backward,
                 output=output_power_backward,
                 t=t_eval,
                 title="Input and output (backward propagation)",
-                outfile = save_dir / "power_backward_propagation.svg",
+                outfile = single_run_processed_save_dir / "power_backward_propagation.svg",
             )
             # Plot and save input and output power signals (normalized)
             input_power_forward_max = np.max(input_power_forward)
@@ -377,7 +379,7 @@ def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationR
                 t=t_eval,
                 ylabel="Normalized power [a.u.]",
                 title="Normalized input and output (forward propagation)",
-                outfile=save_dir / "power_forward_propagation_normalized.svg",
+                outfile=single_run_processed_save_dir / "power_forward_propagation_normalized.svg",
             )
             plot_input_output(
                 input=input_power_backward_normalized,
@@ -385,7 +387,7 @@ def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationR
                 t=t_eval,
                 ylabel="Normalized power [a.u.]",
                 title="Normalized input and output (backward propagation)",
-                outfile = save_dir / "power_backward_propagation_normalized.svg",
+                outfile = single_run_processed_save_dir / "power_backward_propagation_normalized.svg",
             )
 
             ###
@@ -395,7 +397,7 @@ def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationR
                 t_eval,
                 z,
                 n,
-                outfile=save_dir / "carrier_density.png",
+                outfile=single_run_processed_save_dir / "carrier_density.png",
             )
 
             plot_2_pulses(
@@ -421,8 +423,8 @@ def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationR
         ##################################################
         # Processing and saving sweep results combined   #
         ##################################################
-        save_dir = create_processed_dir(case_save_dir)
-        save_dir.mkdir(parents=True, exist_ok=True)
+        case_processed_save_dir = create_processed_dir(case_save_dir)
+        case_processed_save_dir.mkdir(parents=True, exist_ok=True)
 
         energies_pulse_2 = [v["output_pulse_2_measurements"]["energy"] for v in case_pulse_measurements.values()]
         peak_powers_pulse_2 = [v["output_pulse_2_measurements"]["P_peak"] for v in case_pulse_measurements.values()]
@@ -431,13 +433,13 @@ def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationR
         plot_energy_vs_delta_t(
             energy=energies_pulse_2, 
             delta_t=delta_t_peaks,
-            outfile=save_dir / "energy_vs_delta_t.svg"
+            outfile=case_processed_save_dir / "energy_vs_delta_t.svg"
         )
 
         plot_peak_power_vs_delta_t(
             peak_power=peak_powers_pulse_2, 
             delta_t=delta_t_peaks,
-            outfile=save_dir / "peak_power_vs_delta_t.svg"
+            outfile=case_processed_save_dir / "peak_power_vs_delta_t.svg"
         )
 
         ts_minus_t1 = [t - sim_params_base.pulse_1_t_peak for t in case_t.values()]
@@ -447,7 +449,7 @@ def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationR
             output_powers_pulse_2, 
             delta_t_peaks,
             figsize=(6.0, 4.0),
-            outfile=save_dir / "2_pulses_sweep.svg"
+            outfile=case_processed_save_dir / "2_pulses_sweep.svg"
         )
 
         # Modal gain and loss
@@ -460,7 +462,7 @@ def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationR
             modal_gain=soa_material.modal_gain,
             alpha = soa_material.alpha,
             title="gm(n,λ)-α",
-            outfile=save_dir / "modal_gain_minus_alpha.svg",
+            outfile=case_processed_save_dir / "modal_gain_minus_alpha.svg",
         )
 
         plot_modal_gain_minus_alpha(
@@ -471,7 +473,7 @@ def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationR
             modal_gain=soa_material.modal_gain,
             alpha = 0,
             title="gm(n,λ)",
-            outfile=save_dir / "modal_gain.svg",
+            outfile=case_processed_save_dir / "modal_gain.svg",
         )
 
 

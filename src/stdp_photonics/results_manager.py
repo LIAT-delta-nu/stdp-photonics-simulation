@@ -525,15 +525,16 @@ def save_configs(
     soa_dims : SoaDimensions,
     sim_params : SoaSimulationParams,
     save_dir: Path | str,
+    case: str,
 ):
     save_dir = Path(save_dir)
     save_dir.mkdir(parents=True, exist_ok=True)
 
     config_outfile = save_dir / "config.toml"
-    soa_conditions.to_toml(config_outfile)
-    soa_material.to_toml(config_outfile)
-    soa_dims.to_toml(config_outfile)
-    sim_params.to_toml(config_outfile)
+    soa_conditions.to_toml(config_outfile, case=case)
+    soa_material.to_toml(config_outfile, case=case)
+    soa_dims.to_toml(config_outfile, case=case)
+    sim_params.to_toml(config_outfile, case=case)
 
 
 def complete_signal_names(
