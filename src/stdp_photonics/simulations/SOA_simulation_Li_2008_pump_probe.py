@@ -3,12 +3,8 @@ OUTDIR = "./out"
 
 
 import numpy as np
-import matplotlib.pyplot as plt
 import csv
 from dataclasses import dataclass
-from collections.abc import Callable
-from datetime import datetime
-from pathlib import Path
 from argparse import ArgumentParser
 if VERBOSE:
     import time
@@ -84,17 +80,7 @@ class PumpProbeSoaSimulationParams(SoaSimulationParams):
 
     @property
     def input_signals_backward_list(self):
-        # Probe (backwards)
-        ## Note: local vars are used to force lambda to bind to the local vars by value and not to self by reference
-        ## Therefore, if self.probe_power, etc. changes, the lambda stays the same
-        probe_power=self.probe_power
-        probe_wavelength=self.probe_wavelength
-        probe_signal = self.spectrum.monochromatic_signal_to_full_spectrum(
-            signal_power=lambda _ : probe_power,
-            spectral_position=probe_wavelength
-        )
-        return [probe_signal]
-
+        return []
 
 def simulate(exp_setup : ExperimentSetup):
     
@@ -143,7 +129,7 @@ def simulate(exp_setup : ExperimentSetup):
 
         sim_params_main = copy.copy(sim_params_base)
         
-        # Use steady state n(z) (with pump and without probe) as initial condition for main simulation
+        # Use steady state n(z) (without pump nor probe) as initial condition for main simulation
         sim_params_main.n_initial = result_sim_initial_condition.n[:, -1]
 
         sim_main = SoaSimulation(
@@ -178,28 +164,48 @@ def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationR
         power_forward_by_wavelength = result.P_forward      #[t, z, wavelength]
         power_backward_by_wavelength = result.P_backward    #[t, z, wavelength]
 
-        soa_conditions = exp_setup.soa_conditions[case]
         soa_material = exp_setup.soa_material[case]
         soa_dims = exp_setup.soa_dims[case]
-        sim_params_base = exp_setup.sim_params[case]
-        spectrum : DiscreteSpectrum = sim_params_base.spectrum
+        sim_params = exp_setup.sim_params[case]
+        spectrum : DiscreteSpectrum = sim_params.spectrum
 
-        probe_spectrum_idx = spectrum.get_index(sim_params_base.probe_wavelength)
-        pump_spectrum_idx = spectrum.get_index(sim_params_base.pump_wavelength)
+        # Probe
+        probe_power = sim_params.probe_power
+        probe_wavelength = sim_params.probe_wavelength
+        probe_spectrum_idx = spectrum.get_index(probe_wavelength)
+        probe_output_spatial_idx = 0    # backwards propagated so output is at spatial position [0]
 
-        probe_signal = power_backward_by_wavelength[:, -1, probe_spectrum_idx]  # probe is propagated backwards
-        probe_output_power = power_backward_by_wavelength[:, 0, probe_spectrum_idx]
+        probe_input_power_by_wavelength = spectrum.monochromatic_signal_to_full_spectrum(lambda _: probe_power, probe_wavelength)(t=0)
 
-        pump_signal = power_forward_by_wavelength[:, 0, pump_spectrum_idx]     # pump is propagated forwards
+        probe_input_power = np.full_like(t_eval, probe_power)
+        probe_output_power = np.array([
+            # probe_output_power indexing: [t]
+            # soa_propagate_power return value indexing: [z, wavelength]
+            soa_propagate_power(
+                probe_input_power_by_wavelength, 
+                spectrum,
+                n,
+                z,
+                soa_material,
+                soa_dims,
+                forward=False,
+            )[probe_output_spatial_idx][probe_spectrum_idx]
+            for n in n.T
+        ])
+
+        ase_power_at_probe_wavelength = power_backward_by_wavelength[:, probe_output_spatial_idx, probe_spectrum_idx]
+        
+        probe_output_power_minus_ase = probe_output_power - ase_power_at_probe_wavelength
+
+        ## Probe gain
+        probe_output_power
+        probe_gain_dB = np.array([10*np.log10(p_out/probe_power) for p_out in probe_output_power_minus_ase])
+
+        # Pump pulse
+        pump_spectrum_idx = spectrum.get_index(sim_params.pump_wavelength)
+
+        pump_input_power = power_forward_by_wavelength[:, 0, pump_spectrum_idx]     # pump is propagated forwards
         pump_output_power = power_forward_by_wavelength[:, -1, pump_spectrum_idx]     # pump is propagated forwards
-
-
-        ## Probe input power and gain
-        probe_input_power = probe_signal
-        probe_gain_dB = np.array([10*np.log10(p_out/p_in) for p_out, p_in in zip(probe_output_power, probe_input_power)])
-
-        ## Pump input power
-        pump_input_power = pump_signal
 
         pump_input_measurements = signals.measure_pulse(pump_input_power, t_eval)
         pump_output_measurements = signals.measure_pulse(pump_output_power, t_eval)
