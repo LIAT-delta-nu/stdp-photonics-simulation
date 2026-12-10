@@ -46,35 +46,80 @@ from stdp_photonics.results_manager import save_configs, save_soa_sim_result, cr
 class PumpProbeSoaSimulationParams(SoaSimulationParams):
     sim_type_name : str = "pump_probe"
 
-    # Pump
+    # Pump pulse
     pump_pulse_wavelength: float = 1551e-9
     pump_pulse_power_peak: float = 5e-3
     pump_pulse_width: float = 65e-12
     pump_pulse_t_peak: float = 200e-12
+    pump_pulse_forward = True
+
+    # Pump CW
+    pump_cw_wavelength: float = 1560e-9
+    pump_cw_power: float = 5e-3
+    pump_cw_forward = True
 
     # Probe
     probe_wavelength: float = 1580e-9
     probe_power: float = 40e-9
+    probe_forward = True
+
 
     @property
     def input_signals_forward_list(self):
-        # Pump (forward)
-        ## Note: local vars are used to force lambda to bind to the local vars by value and not to self by reference
-        ## Therefore, if self.power_peak, self.pulse_width, etc. changes, the lambda stays the same
-        pump_pulse_power_peak=self.pump_pulse_power_peak
-        pump_pulse_width=self.pump_pulse_width
-        pump_pulse_t_peak=self.pump_pulse_t_peak
-        pump_pulse_wavelength=self.pump_pulse_wavelength
-        pump_pulse_signal = self.spectrum.monochromatic_signal_to_full_spectrum(
-            signal_power=lambda t : signals.gaussian_pulse(
-                t,
-                power_peak=pump_pulse_power_peak,
-                pulse_width=pump_pulse_width,
-                t_peak=pump_pulse_t_peak,
-            ),
-            spectral_position=pump_pulse_wavelength
-        )
-        return [pump_pulse_signal]
+        # Input signals
+        signals_forward = []
+        
+        ## Pump pulse
+        if self.pump_pulse_forward:
+            pump_pulse_signal = self.spectrum.monochromatic_signal_to_full_spectrum(
+                signal_power=lambda t : signals.gaussian_pulse(
+                    t,
+                    power_peak=self.pump_pulse_power_peak,
+                    pulse_width=self.pump_pulse_width,
+                    t_peak=self.pump_pulse_t_peak,
+                ),
+                spectral_position=self.pump_pulse_wavelength
+            )
+            signals_forward.append(pump_pulse_signal)
+
+        ## Pump CW
+        if self.pump_cw_forward:
+            pump_cw_signal = self.spectrum.monochromatic_signal_to_full_spectrum(
+                signal_power=lambda _ : self.pump_cw_power,
+                spectral_position=self.pump_cw_wavelength
+            )
+            signals_forward.append(pump_cw_signal)
+
+        return signals_forward
+
+
+    @property
+    def input_signals_backward_list(self):
+        # Input signals
+        signals_backwards = []
+        
+        ## Pump pulse
+        if not self.pump_pulse_forward:
+            pump_pulse_signal = self.spectrum.monochromatic_signal_to_full_spectrum(
+                signal_power=lambda t : signals.gaussian_pulse(
+                    t,
+                    power_peak=self.pump_pulse_power_peak,
+                    pulse_width=self.pump_pulse_width,
+                    t_peak=self.pump_pulse_t_peak,
+                ),
+                spectral_position=self.pump_pulse_wavelength
+            )
+            signals_backwards.append(pump_pulse_signal)
+
+        ## Pump CW
+        if not self.pump_cw_forward:
+            pump_cw_signal = self.spectrum.monochromatic_signal_to_full_spectrum(
+                signal_power=lambda _ : self.pump_cw_power,
+                spectral_position=self.pump_cw_wavelength
+            )
+            signals_backwards.append(pump_cw_signal)
+
+        return signals_backwards
 
     @property
     def input_signals_backward_list(self):
