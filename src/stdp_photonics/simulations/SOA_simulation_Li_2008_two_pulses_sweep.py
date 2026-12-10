@@ -72,7 +72,12 @@ class TwoPulsesSweepSoaSimulationParams(SoaSimulationParams):
     pulse_2_t_peak_min : float = 100e-12
     pulse_2_t_peak_max : float = 400e-12
     pulse_2_t_peak_N : int = 4
-
+    
+    # Pump CW
+    pump_cw_wavelength: float = 1580e-9
+    pump_cw_power: float = 5e-3
+    pump_cw_forward: bool = True
+    
     i : int = 0 # sweep iteration. This determines the time of the 2 pulse
                 # current_iteration_pulse_2_t_peak = self.pulse_2_t_peak_sweep[self.i]
     
@@ -92,7 +97,7 @@ class TwoPulsesSweepSoaSimulationParams(SoaSimulationParams):
     def input_signals_forward_list(self) -> list[Callable[[float], np.ndarray]]:
         # Input signals
         ## Pulse 1
-        pulses_forward = []
+        signals_forward = []
         if self.pulse_1_forward:
             pulse_1_t_peak = self.pulse_1_t_peak
             pulse_1_power_peak = self.pulse_1_power_peak
@@ -108,7 +113,7 @@ class TwoPulsesSweepSoaSimulationParams(SoaSimulationParams):
                 ),
                 spectral_position=pulse_1_wavelength
             )
-            pulses_forward.append(pulse_1_signal)
+            signals_forward.append(pulse_1_signal)
 
         ## Pulse 2
         if self.pulse_2_forward:
@@ -126,14 +131,24 @@ class TwoPulsesSweepSoaSimulationParams(SoaSimulationParams):
                 ),
                 spectral_position=pulse_2_wavelength
             )
-            pulses_forward.append(pulse_2_signal)
+            signals_forward.append(pulse_2_signal)
 
-        return pulses_forward
+        ## Pump CW
+        if self.pump_cw_forward:
+            pump_cw_power = self.pump_cw_power
+            pump_cw_wavelength = self.pump_cw_wavelength
+            pump_cw_signal = self.spectrum.monochromatic_signal_to_full_spectrum(
+                signal_power=lambda _ : pump_cw_power,
+                spectral_position=pump_cw_wavelength
+            )
+            signals_forward.append(pump_cw_signal)
+
+        return signals_forward
 
     @property
     def input_signals_backward_list(self) -> list[Callable[[float], np.ndarray]]:
         # Input signals
-        pulses_backward = []
+        signals_backward = []
         ## Pulse 1
         if not self.pulse_1_forward:
             pulse_1_t_peak = self.pulse_1_t_peak
@@ -150,7 +165,7 @@ class TwoPulsesSweepSoaSimulationParams(SoaSimulationParams):
                 ),
                 spectral_position=pulse_1_wavelength
             )
-            pulses_backward.append(pulse_1_signal)
+            signals_backward.append(pulse_1_signal)
 
         ## Pulse 2
         if not self.pulse_2_forward:
@@ -158,7 +173,7 @@ class TwoPulsesSweepSoaSimulationParams(SoaSimulationParams):
             pulse_2_power_peak = self.pulse_2_power_peak
             pulse_2_wavelength = self.pulse_2_wavelength
             pulse_2_width = self.pulse_2_width
-            
+
             pulse_2_signal = self.spectrum.monochromatic_signal_to_full_spectrum(
                 signal_power=lambda t : signals.gaussian_pulse(
                     t,
@@ -168,9 +183,20 @@ class TwoPulsesSweepSoaSimulationParams(SoaSimulationParams):
                 ),
                 spectral_position=pulse_2_wavelength
             )
-            pulses_backward.append(pulse_2_signal)
+            signals_backward.append(pulse_2_signal)
 
-        return pulses_backward
+
+        ## Pump CW
+        if not self.pump_cw_forward:
+            pump_cw_power = self.pump_cw_power
+            pump_cw_wavelength = self.pump_cw_wavelength
+            pump_cw_signal = self.spectrum.monochromatic_signal_to_full_spectrum(
+                signal_power=lambda _ : pump_cw_power,
+                spectral_position=pump_cw_wavelength
+            )
+            signals_backward.append(pump_cw_signal)
+
+        return signals_backward
 
 
 # TwoPulsesSoaSimulationResults = namedtuple(
