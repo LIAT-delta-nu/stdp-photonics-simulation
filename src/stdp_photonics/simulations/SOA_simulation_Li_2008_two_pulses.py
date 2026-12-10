@@ -69,35 +69,47 @@ class TwoPulsesSoaSimulationParams(SoaSimulationParams):
         ## Pulse 1
         signals_forward = []
         if self.pulse_1_forward:
+            pulse_1_t_peak = self.pulse_1_t_peak
+            pulse_1_power_peak = self.pulse_1_power_peak
+            pulse_1_wavelength = self.pulse_1_wavelength
+            pulse_1_width = self.pulse_1_width
+
             pulse_1_signal = self.spectrum.monochromatic_signal_to_full_spectrum(
                 signal_power=lambda t : signals.gaussian_pulse(
                     t,
-                    power_peak=self.pulse_1_power_peak,
-                    pulse_width=self.pulse_1_width,
-                    t_peak=self.pulse_1_t_peak,
+                    power_peak=pulse_1_power_peak,
+                    pulse_width=pulse_1_width,
+                    t_peak=pulse_1_t_peak,
                 ),
-                spectral_position=self.pulse_1_wavelength
+                spectral_position=pulse_1_wavelength
             )
             signals_forward.append(pulse_1_signal)
 
         ## Pulse 2
         if self.pulse_2_forward:
+            pulse_2_t_peak = self.pulse_2_t_peak
+            pulse_2_power_peak = self.pulse_2_power_peak
+            pulse_2_wavelength = self.pulse_2_wavelength
+            pulse_2_width = self.pulse_2_width
+
             pulse_2_signal = self.spectrum.monochromatic_signal_to_full_spectrum(
                 signal_power=lambda t : signals.gaussian_pulse(
                     t,
-                    power_peak=self.pulse_2_power_peak,
-                    pulse_width=self.pulse_2_width,
-                    t_peak=self.pulse_2_t_peak,
+                    power_peak=pulse_2_power_peak,
+                    pulse_width=pulse_2_width,
+                    t_peak=pulse_2_t_peak,
                 ),
-                spectral_position=self.pulse_2_wavelength
+                spectral_position=pulse_2_wavelength
             )
             signals_forward.append(pulse_2_signal)
 
         ## Pump CW
         if self.pump_cw_forward:
+            pump_cw_power = self.pump_cw_power
+            pump_cw_wavelength = self.pump_cw_wavelength
             pump_cw_signal = self.spectrum.monochromatic_signal_to_full_spectrum(
-                signal_power=lambda _ : self.pump_cw_power,
-                spectral_position=self.pump_cw_wavelength
+                signal_power=lambda _ : pump_cw_power,
+                spectral_position=pump_cw_wavelength
             )
             signals_forward.append(pump_cw_signal)
 
@@ -109,35 +121,47 @@ class TwoPulsesSoaSimulationParams(SoaSimulationParams):
         ## Pulse 1
         signals_backward = []
         if not self.pulse_1_forward:
+            pulse_1_t_peak = self.pulse_1_t_peak
+            pulse_1_power_peak = self.pulse_1_power_peak
+            pulse_1_wavelength = self.pulse_1_wavelength
+            pulse_1_width = self.pulse_1_width
+
             pulse_1_signal = self.spectrum.monochromatic_signal_to_full_spectrum(
                 signal_power=lambda t : signals.gaussian_pulse(
                     t,
-                    power_peak=self.pulse_1_power_peak,
-                    pulse_width=self.pulse_1_width,
-                    t_peak=self.pulse_1_t_peak,
+                    power_peak=pulse_1_power_peak,
+                    pulse_width=pulse_1_width,
+                    t_peak=pulse_1_t_peak,
                 ),
-                spectral_position=self.pulse_1_wavelength
+                spectral_position=pulse_1_wavelength
             )
             signals_backward.append(pulse_1_signal)
 
         ## Pulse 2
         if not self.pulse_2_forward:
+            pulse_2_t_peak = self.pulse_2_t_peak
+            pulse_2_power_peak = self.pulse_2_power_peak
+            pulse_2_wavelength = self.pulse_2_wavelength
+            pulse_2_width = self.pulse_2_width
+
             pulse_2_signal = self.spectrum.monochromatic_signal_to_full_spectrum(
                 signal_power=lambda t : signals.gaussian_pulse(
                     t,
-                    power_peak=self.pulse_2_power_peak,
-                    pulse_width=self.pulse_2_width,
-                    t_peak=self.pulse_2_t_peak,
+                    power_peak=pulse_2_power_peak,
+                    pulse_width=pulse_2_width,
+                    t_peak=pulse_2_t_peak,
                 ),
-                spectral_position=self.pulse_2_wavelength
+                spectral_position=pulse_2_wavelength
             )
             signals_backward.append(pulse_2_signal)
 
         ## Pump CW
         if not self.pump_cw_forward:
+            pump_cw_power = self.pump_cw_power
+            pump_cw_wavelength = self.pump_cw_wavelength
             pump_cw_signal = self.spectrum.monochromatic_signal_to_full_spectrum(
-                signal_power=lambda _ : self.pump_cw_power,
-                spectral_position=self.pump_cw_wavelength
+                signal_power=lambda _ : pump_cw_power,
+                spectral_position=pump_cw_wavelength
             )
             signals_backward.append(pump_cw_signal)
 

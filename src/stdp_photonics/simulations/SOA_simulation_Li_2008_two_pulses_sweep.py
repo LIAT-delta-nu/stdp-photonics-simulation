@@ -55,7 +55,7 @@ from stdp_photonics.plots import (
 @toml_config(section="soa_sim_params")
 @dataclass
 class TwoPulsesSweepSoaSimulationParams(SoaSimulationParams):
-    sim_type_name : str = "2_pulses_sweep"
+    sim_type_name : str = "two_pulses_sweep"
 
     # Pulse_1
     pulse_1_wavelength: float = 1551e-9
@@ -94,20 +94,24 @@ class TwoPulsesSweepSoaSimulationParams(SoaSimulationParams):
         ## Pulse 1
         pulses_forward = []
         if self.pulse_1_forward:
+            pulse_1_t_peak = self.pulse_1_t_peak
+            pulse_1_power_peak = self.pulse_1_power_peak
+            pulse_1_wavelength = self.pulse_1_wavelength
+            pulse_1_width = self.pulse_1_width
+
             pulse_1_signal = self.spectrum.monochromatic_signal_to_full_spectrum(
                 signal_power=lambda t : signals.gaussian_pulse(
                     t,
-                    power_peak=self.pulse_1_power_peak,
-                    pulse_width=self.pulse_1_width,
-                    t_peak=self.pulse_1_t_peak,
+                    power_peak=pulse_1_power_peak,
+                    pulse_width=pulse_1_width,
+                    t_peak=pulse_1_t_peak,
                 ),
-                spectral_position=self.pulse_1_wavelength
+                spectral_position=pulse_1_wavelength
             )
             pulses_forward.append(pulse_1_signal)
 
         ## Pulse 2
         if self.pulse_2_forward:
-            
             pulse_2_t_peak = self.pulse_2_t_peak
             pulse_2_power_peak = self.pulse_2_power_peak
             pulse_2_wavelength = self.pulse_2_wavelength
@@ -129,17 +133,22 @@ class TwoPulsesSweepSoaSimulationParams(SoaSimulationParams):
     @property
     def input_signals_backward_list(self) -> list[Callable[[float], np.ndarray]]:
         # Input signals
-        ## Pulse 1
         pulses_backward = []
+        ## Pulse 1
         if not self.pulse_1_forward:
+            pulse_1_t_peak = self.pulse_1_t_peak
+            pulse_1_power_peak = self.pulse_1_power_peak
+            pulse_1_wavelength = self.pulse_1_wavelength
+            pulse_1_width = self.pulse_1_width
+
             pulse_1_signal = self.spectrum.monochromatic_signal_to_full_spectrum(
                 signal_power=lambda t : signals.gaussian_pulse(
                     t,
-                    power_peak=self.pulse_1_power_peak,
-                    pulse_width=self.pulse_1_width,
-                    t_peak=self.pulse_1_t_peak,
+                    power_peak=pulse_1_power_peak,
+                    pulse_width=pulse_1_width,
+                    t_peak=pulse_1_t_peak,
                 ),
-                spectral_position=self.pulse_1_wavelength
+                spectral_position=pulse_1_wavelength
             )
             pulses_backward.append(pulse_1_signal)
 
@@ -149,6 +158,7 @@ class TwoPulsesSweepSoaSimulationParams(SoaSimulationParams):
             pulse_2_power_peak = self.pulse_2_power_peak
             pulse_2_wavelength = self.pulse_2_wavelength
             pulse_2_width = self.pulse_2_width
+            
             pulse_2_signal = self.spectrum.monochromatic_signal_to_full_spectrum(
                 signal_power=lambda t : signals.gaussian_pulse(
                     t,
