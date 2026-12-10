@@ -131,8 +131,8 @@ def simulate(exp_setup : ExperimentSetup):
         if VERBOSE:
             print(case)
 
-        # First, simulate SOA propagation of only the probe to find the initial condition of the main simulation
-        # Second, do the main simulation (pump and probe) using use the steady state of the probe-only simulation 
+        # First, simulate SOA with no propagation to find the initial condition of the main simulation
+        # Second, do the main simulation using use the steady state of the previous simulation 
         # as initial n(z) 
 
         soa_conditions = exp_setup.soa_conditions[case]
@@ -213,7 +213,7 @@ def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationR
         probe_power = sim_params.probe_power
         probe_wavelength = sim_params.probe_wavelength
         probe_spectrum_idx = spectrum.get_index(probe_wavelength)
-        probe_output_spatial_idx = 0    # backwards propagated so output is at spatial position [0]
+        probe_output_spatial_idx = -1 if exp_setup.sim_params.probe_forward else 0
 
         probe_input_power_by_wavelength = spectrum.monochromatic_signal_to_full_spectrum(lambda _: probe_power, probe_wavelength)(t=0)
 
@@ -234,7 +234,7 @@ def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationR
         ])
 
         ase_power_at_probe_wavelength = power_backward_by_wavelength[:, probe_output_spatial_idx, probe_spectrum_idx]
-        
+
         probe_output_power_minus_ase = probe_output_power - ase_power_at_probe_wavelength
 
         ## Probe gain
@@ -242,10 +242,12 @@ def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationR
         probe_gain_dB = np.array([10*np.log10(p_out/probe_power) for p_out in probe_output_power_minus_ase])
 
         # Pump pulse
+        pump_pulse_input_spatial_idx = 0 if exp_setup.sim_params.pump_pulse_forward else -1
+        pump_pulse_output_spatial_idx = -1 if exp_setup.sim_params.pump_pulse_forward else 0
         pump_pulse_spectrum_idx = spectrum.get_index(sim_params.pump_pulse_wavelength)
 
-        pump_pulse_input_power = power_forward_by_wavelength[:, 0, pump_pulse_spectrum_idx]     # pump is propagated forwards
-        pump_pulse_output_power = power_forward_by_wavelength[:, -1, pump_pulse_spectrum_idx]     # pump is propagated forwards
+        pump_pulse_input_power = power_forward_by_wavelength[:, pump_pulse_input_spatial_idx, pump_pulse_spectrum_idx]
+        pump_pulse_output_power = power_forward_by_wavelength[:, pump_pulse_output_spatial_idx, pump_pulse_spectrum_idx]
 
         pump_pulse_input_measurements = signals.measure_pulse(pump_pulse_input_power, t_eval)
         pump_pulse_output_measurements = signals.measure_pulse(pump_pulse_output_power, t_eval)
