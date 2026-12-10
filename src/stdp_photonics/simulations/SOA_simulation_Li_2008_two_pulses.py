@@ -42,7 +42,7 @@ from stdp_photonics.results_manager import save_configs, save_soa_sim_result, cr
 @toml_config(section="soa_sim_params")
 @dataclass
 class TwoPulsesSoaSimulationParams(SoaSimulationParams):
-    sim_type_name : str = "2 pulses"
+    sim_type_name : str = "two_pulses"
 
     # Pulse_1
     pulse_1_wavelength: float = 1551e-9
