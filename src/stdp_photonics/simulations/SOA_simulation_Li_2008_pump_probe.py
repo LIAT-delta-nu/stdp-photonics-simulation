@@ -121,9 +121,6 @@ class PumpProbeSoaSimulationParams(SoaSimulationParams):
 
         return signals_backwards
 
-    @property
-    def input_signals_backward_list(self):
-        return []
 
 def simulate(exp_setup : ExperimentSetup):
     
