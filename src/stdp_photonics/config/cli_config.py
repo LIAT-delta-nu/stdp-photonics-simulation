@@ -12,6 +12,14 @@ def cli_config(cls):
 
     @classmethod
     def add_cli_args_to_parser(cls, parser: argparse.ArgumentParser):
+        def str_to_bool(value):
+            if isinstance(value, bool):
+                return value
+            if value.lower() in ("true", "1", "yes", "y"):
+                return True
+            if value.lower() in ("false", "0", "no", "f"):
+                return False
+            raise argparse.ArgumentTypeError("Expected a boolean value")
 
         hints = get_type_hints(cls)
 
@@ -30,6 +38,9 @@ def cli_config(cls):
             elif str in types_to_check:
                 arg_type = str
 
+            elif bool in types_to_check:
+                arg_type = str_to_bool
+            
             elif (
                 np.ndarray in types_to_check
                 or dict in types_to_check

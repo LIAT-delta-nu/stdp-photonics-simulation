@@ -51,17 +51,17 @@ class PumpProbeSoaSimulationParams(SoaSimulationParams):
     pump_pulse_power_peak: float = 5e-3
     pump_pulse_width: float = 65e-12
     pump_pulse_t_peak: float = 200e-12
-    pump_pulse_forward = True
+    pump_pulse_forward: bool = True
 
     # Pump CW
     pump_cw_wavelength: float = 1560e-9
     pump_cw_power: float = 5e-3
-    pump_cw_forward = True
+    pump_cw_forward: bool = True
 
     # Probe
     probe_wavelength: float = 1580e-9
     probe_power: float = 40e-9
-    probe_forward = True
+    probe_forward: bool = True
 
 
     @property
