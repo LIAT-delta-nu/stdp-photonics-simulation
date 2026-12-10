@@ -251,7 +251,6 @@ def simulate(exp_setup : ExperimentSetup) -> dict[str, dict[str, SoaSimulationRe
 
     return results
 
-# TODO: get exp_setup from saved config files
 def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationResult]]):
 
     for case, case_results in results.items():
@@ -406,6 +405,7 @@ def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationR
                 output_power_pulse_1=output_power_pulse_1,
                 output_power_pulse_2=output_power_pulse_2,
                 t=t_eval,
+                outfile=single_run_processed_save_dir / "pulses_input_output.svg",
             )
 
             # TODO: maybe add backward propagating probe?
