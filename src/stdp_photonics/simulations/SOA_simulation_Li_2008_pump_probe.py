@@ -213,7 +213,7 @@ def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationR
         probe_power = sim_params.probe_power
         probe_wavelength = sim_params.probe_wavelength
         probe_spectrum_idx = spectrum.get_index(probe_wavelength)
-        probe_output_spatial_idx = -1 if exp_setup.sim_params.probe_forward else 0
+        probe_output_spatial_idx = -1 if sim_params.probe_forward else 0
 
         probe_input_power_by_wavelength = spectrum.monochromatic_signal_to_full_spectrum(lambda _: probe_power, probe_wavelength)(t=0)
 
@@ -228,7 +228,7 @@ def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationR
                 z,
                 soa_material,
                 soa_dims,
-                forward=False,
+                forward=sim_params.probe_forward,
             )[probe_output_spatial_idx][probe_spectrum_idx]
             for n in n.T
         ])
@@ -238,12 +238,11 @@ def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationR
         probe_output_power_minus_ase = probe_output_power - ase_power_at_probe_wavelength
 
         ## Probe gain
-        probe_output_power
         probe_gain_dB = np.array([10*np.log10(p_out/probe_power) for p_out in probe_output_power_minus_ase])
 
         # Pump pulse
-        pump_pulse_input_spatial_idx = 0 if exp_setup.sim_params.pump_pulse_forward else -1
-        pump_pulse_output_spatial_idx = -1 if exp_setup.sim_params.pump_pulse_forward else 0
+        pump_pulse_input_spatial_idx = 0 if sim_params.pump_pulse_forward else -1
+        pump_pulse_output_spatial_idx = -1 if sim_params.pump_pulse_forward else 0
         pump_pulse_spectrum_idx = spectrum.get_index(sim_params.pump_pulse_wavelength)
 
         pump_pulse_input_power = power_forward_by_wavelength[:, pump_pulse_input_spatial_idx, pump_pulse_spectrum_idx]
