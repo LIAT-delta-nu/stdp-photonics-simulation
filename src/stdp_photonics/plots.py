@@ -2,6 +2,7 @@ import matplotlib.pyplot as plt
 from pathlib import Path
 from matplotlib.axes import Axes
 from matplotlib.colors import TwoSlopeNorm
+from matplotlib.colors import SymLogNorm
 import numpy as np
 from collections.abc import Callable
 import matplotlib.colors as mc
@@ -273,6 +274,7 @@ def plot_modal_gain_minus_alpha_mesh(
     M,
     title="gm(n,λ)-α",
     show = False,
+    log=False,
     outfile: str | Path = None, 
     figsize: tuple = (4.0, 4.0),
 ):
@@ -282,7 +284,23 @@ def plot_modal_gain_minus_alpha_mesh(
     vmin = np.min(M) if np.min(M) < 0 else -1000 # irrelevant number since there are no M values below 0
     vmax = np.max(M) if np.max(M) > 0 else +1000
 
-    custom_norm=TwoSlopeNorm(vmin=vmin, vcenter=0., vmax=vmax)
+    vmax_abs = np.max((vmin, vmax))
+
+    linear_threshold = 10000
+    linear_threshold_log = int(np.floor(np.log10(linear_threshold)))
+
+    # COLORMAP
+
+    if log:
+        custom_norm = SymLogNorm(
+            linthresh=linear_threshold,
+            vmin=-vmax_abs,
+            vmax=vmax_abs,
+            base=10,
+        )
+    else:
+        custom_norm=TwoSlopeNorm(vmin=vmin, vcenter=0., vmax=vmax)
+
 
     im = ax.pcolormesh(
         N, Lambdas, M,
@@ -301,8 +319,24 @@ def plot_modal_gain_minus_alpha_mesh(
     ax.set_xlabel("n")
     ax.set_ylabel("λ")
 
-    cs = ax.contour(N, Lambdas, M, colors='k')
-    ax.clabel(cs)
+    # CONTORNOS
+
+    if np.abs(vmax) > linear_threshold:
+        positive_levels = 10 ** np.arange(linear_threshold_log - 1, np.floor(np.log10(np.abs(vmax))) + 1) 
+    else:
+        positive_levels = np.arange(linear_threshold/4, linear_threshold, linear_threshold/4)
+
+    if np.abs(vmin) > linear_threshold:
+        negative_levels = 10 ** np.arange(linear_threshold_log - 1, np.floor(np.log10(np.abs(vmin))) + 1) 
+    else:
+        negative_levels = np.arange(linear_threshold/4, linear_threshold, linear_threshold/4)
+
+    levels = np.concatenate((-1 * negative_levels[::-1], positive_levels))
+    
+    cs1 = ax.contour(N, Lambdas, M, colors='k', linewidths=0.7, levels=levels)
+    cs2 = ax.contour(N, Lambdas, M, colors='g', linewidths=1.2, levels=(0,))
+    ax.clabel(cs1)
+    ax.clabel(cs2)
 
     ax.tick_params(axis="x", labelrotation=45, which="both")
 
@@ -326,6 +360,7 @@ def plot_modal_gain_minus_alpha(
     n_wavelength=50,
     title="gm(n,λ)-α",
     figsize=(6.0,4.0),
+    log=False,
     show=False,
     outfile=None,
 ):
@@ -338,7 +373,7 @@ def plot_modal_gain_minus_alpha(
     Ns, WLs = np.meshgrid(ns_for_mesh, wavelengths_for_mesh)
     M = modal_gain(Ns, WLs) - alpha
 
-    return plot_modal_gain_minus_alpha_mesh(Ns, WLs, M, title=title, show=show, outfile=outfile, figsize=figsize)
+    return plot_modal_gain_minus_alpha_mesh(Ns, WLs, M, title=title, show=show, outfile=outfile, figsize=figsize, log=log)
 
 # ============================================================
 # Plot pulse energy vs delta t
