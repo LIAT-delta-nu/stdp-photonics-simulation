@@ -44,6 +44,8 @@ class ModalGainPlotSetup():
     params: ModalGainPlotParams
     soa_material: dict[str, SoaMaterial]
 
+    log : bool
+
     outdir: Path
 
     @classmethod
@@ -57,6 +59,7 @@ class ModalGainPlotSetup():
         config_file = args.config_file
         run_name = args.run_name
         params = ModalGainPlotParams().update_from_cli_args(args)
+        log = args.log
 
         cases = list(dict.fromkeys(args.cases or load_toml_config_as_dict(config_file)))
         if not cases:
@@ -97,6 +100,7 @@ class ModalGainPlotSetup():
             default_case=default_case,
             params=params,
             soa_material=soa_material,
+            log=log,
             outdir=outdir,
         )
 
@@ -128,6 +132,12 @@ def add_args_to_parser(
     parser.add_argument(
         "--run-name",
         type=str,
+    )
+
+    parser.add_argument(
+        "--log",
+        action="store_true",
+        help="Use logarithmic color normalization",
     )
 
     sim_params_arg_group = parser.add_argument_group("Simulation parameters")
@@ -178,6 +188,7 @@ def main():
             Lambdas, 
             M - material.alpha,
             title="gm(n,λ)-α",
+            log=sim_setup.log,
             outfile=save_dir / "modal_gain_minus_alpha.svg"
         )
 
@@ -186,6 +197,7 @@ def main():
             Lambdas, 
             M,
             title="gm(n,λ)",
+            log=sim_setup.log,
             outfile=save_dir / "modal_gain.svg"
         )
 
