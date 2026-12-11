@@ -152,6 +152,8 @@ def simulate(exp_setup : ExperimentSetup):
         sim_params_initial_condition.t_start = 0
         sim_params_initial_condition.t_end = 3e-3
         sim_params_initial_condition.pump_pulse_power_peak = 0.0
+        sim_params_initial_condition.pump_cw_power = 0.0
+        sim_params_initial_condition.probe_power = 0.0
 
         sim_initial_condition = SoaSimulation(
             sim_params=sim_params_initial_condition,
