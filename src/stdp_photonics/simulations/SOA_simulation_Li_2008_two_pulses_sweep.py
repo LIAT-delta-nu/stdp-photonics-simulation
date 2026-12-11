@@ -55,7 +55,7 @@ from stdp_photonics.plots import (
 @toml_config(section="soa_sim_params")
 @dataclass
 class TwoPulsesSweepSoaSimulationParams(SoaSimulationParams):
-    sim_type_name : str = "2_pulses_sweep"
+    sim_type_name : str = "two_pulses_sweep"
 
     # Pulse_1
     pulse_1_wavelength: float = 1551e-9
@@ -72,7 +72,12 @@ class TwoPulsesSweepSoaSimulationParams(SoaSimulationParams):
     pulse_2_t_peak_min : float = 100e-12
     pulse_2_t_peak_max : float = 400e-12
     pulse_2_t_peak_N : int = 4
-
+    
+    # Pump CW
+    pump_cw_wavelength: float = 1580e-9
+    pump_cw_power: float = 5e-3
+    pump_cw_forward: bool = True
+    
     i : int = 0 # sweep iteration. This determines the time of the 2 pulse
                 # current_iteration_pulse_2_t_peak = self.pulse_2_t_peak_sweep[self.i]
     
@@ -92,22 +97,26 @@ class TwoPulsesSweepSoaSimulationParams(SoaSimulationParams):
     def input_signals_forward_list(self) -> list[Callable[[float], np.ndarray]]:
         # Input signals
         ## Pulse 1
-        pulses_forward = []
+        signals_forward = []
         if self.pulse_1_forward:
+            pulse_1_t_peak = self.pulse_1_t_peak
+            pulse_1_power_peak = self.pulse_1_power_peak
+            pulse_1_wavelength = self.pulse_1_wavelength
+            pulse_1_width = self.pulse_1_width
+
             pulse_1_signal = self.spectrum.monochromatic_signal_to_full_spectrum(
                 signal_power=lambda t : signals.gaussian_pulse(
                     t,
-                    power_peak=self.pulse_1_power_peak,
-                    pulse_width=self.pulse_1_width,
-                    t_peak=self.pulse_1_t_peak,
+                    power_peak=pulse_1_power_peak,
+                    pulse_width=pulse_1_width,
+                    t_peak=pulse_1_t_peak,
                 ),
-                spectral_position=self.pulse_1_wavelength
+                spectral_position=pulse_1_wavelength
             )
-            pulses_forward.append(pulse_1_signal)
+            signals_forward.append(pulse_1_signal)
 
         ## Pulse 2
         if self.pulse_2_forward:
-            
             pulse_2_t_peak = self.pulse_2_t_peak
             pulse_2_power_peak = self.pulse_2_power_peak
             pulse_2_wavelength = self.pulse_2_wavelength
@@ -122,26 +131,41 @@ class TwoPulsesSweepSoaSimulationParams(SoaSimulationParams):
                 ),
                 spectral_position=pulse_2_wavelength
             )
-            pulses_forward.append(pulse_2_signal)
+            signals_forward.append(pulse_2_signal)
 
-        return pulses_forward
+        ## Pump CW
+        if self.pump_cw_forward:
+            pump_cw_power = self.pump_cw_power
+            pump_cw_wavelength = self.pump_cw_wavelength
+            pump_cw_signal = self.spectrum.monochromatic_signal_to_full_spectrum(
+                signal_power=lambda _ : pump_cw_power,
+                spectral_position=pump_cw_wavelength
+            )
+            signals_forward.append(pump_cw_signal)
+
+        return signals_forward
 
     @property
     def input_signals_backward_list(self) -> list[Callable[[float], np.ndarray]]:
         # Input signals
+        signals_backward = []
         ## Pulse 1
-        pulses_backward = []
         if not self.pulse_1_forward:
+            pulse_1_t_peak = self.pulse_1_t_peak
+            pulse_1_power_peak = self.pulse_1_power_peak
+            pulse_1_wavelength = self.pulse_1_wavelength
+            pulse_1_width = self.pulse_1_width
+
             pulse_1_signal = self.spectrum.monochromatic_signal_to_full_spectrum(
                 signal_power=lambda t : signals.gaussian_pulse(
                     t,
-                    power_peak=self.pulse_1_power_peak,
-                    pulse_width=self.pulse_1_width,
-                    t_peak=self.pulse_1_t_peak,
+                    power_peak=pulse_1_power_peak,
+                    pulse_width=pulse_1_width,
+                    t_peak=pulse_1_t_peak,
                 ),
-                spectral_position=self.pulse_1_wavelength
+                spectral_position=pulse_1_wavelength
             )
-            pulses_backward.append(pulse_1_signal)
+            signals_backward.append(pulse_1_signal)
 
         ## Pulse 2
         if not self.pulse_2_forward:
@@ -149,6 +173,7 @@ class TwoPulsesSweepSoaSimulationParams(SoaSimulationParams):
             pulse_2_power_peak = self.pulse_2_power_peak
             pulse_2_wavelength = self.pulse_2_wavelength
             pulse_2_width = self.pulse_2_width
+
             pulse_2_signal = self.spectrum.monochromatic_signal_to_full_spectrum(
                 signal_power=lambda t : signals.gaussian_pulse(
                     t,
@@ -158,9 +183,20 @@ class TwoPulsesSweepSoaSimulationParams(SoaSimulationParams):
                 ),
                 spectral_position=pulse_2_wavelength
             )
-            pulses_backward.append(pulse_2_signal)
+            signals_backward.append(pulse_2_signal)
 
-        return pulses_backward
+
+        ## Pump CW
+        if not self.pump_cw_forward:
+            pump_cw_power = self.pump_cw_power
+            pump_cw_wavelength = self.pump_cw_wavelength
+            pump_cw_signal = self.spectrum.monochromatic_signal_to_full_spectrum(
+                signal_power=lambda _ : pump_cw_power,
+                spectral_position=pump_cw_wavelength
+            )
+            signals_backward.append(pump_cw_signal)
+
+        return signals_backward
 
 
 # TwoPulsesSoaSimulationResults = namedtuple(
@@ -251,7 +287,6 @@ def simulate(exp_setup : ExperimentSetup) -> dict[str, dict[str, SoaSimulationRe
 
     return results
 
-# TODO: get exp_setup from saved config files
 def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationResult]]):
 
     for case, case_results in results.items():
@@ -406,6 +441,7 @@ def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationR
                 output_power_pulse_1=output_power_pulse_1,
                 output_power_pulse_2=output_power_pulse_2,
                 t=t_eval,
+                outfile=single_run_processed_save_dir / "pulses_input_output.svg",
             )
 
             # TODO: maybe add backward propagating probe?
