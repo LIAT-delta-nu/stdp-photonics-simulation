@@ -16,7 +16,7 @@ from stdp_photonics.devices import SoaSimulationParams, SoaSimulation
 from stdp_photonics.devices.SOA_model_Li_2008 import soa_propagate_power, SoaSimulationResult
 import stdp_photonics.signals.signals as signals
 from stdp_photonics.plots import plot_carrier_density, plot_probe_gain_dB, plot_modal_gain_minus_alpha, plot_input_output, plot_2_pulses
-from stdp_photonics.experiment_setup import add_args_to_parser, ExperimentSetup, load_simulation_results_from_dir
+from stdp_photonics.experiment_setup import add_args_to_parser, ExperimentSetup, load_simulation_results_from_dir_with_subruns
 from stdp_photonics.results_manager import save_configs, save_soa_sim_result, create_processed_dir, save_pulse_measurements
 
 # The configuration file/s must have 1 or more cases to be run.
@@ -510,7 +510,7 @@ def main():
     exp_setup = ExperimentSetup.from_args(args, TwoPulsesSoaSimulationParams)
 
     if exp_setup.sim_data_dir:
-        results = load_simulation_results_from_dir(exp_setup.sim_data_dir)
+        results = load_simulation_results_from_dir_with_subruns(exp_setup.sim_data_dir)
         exp_setup.update_from_dir(TwoPulsesSoaSimulationParams)
     else:
         results = simulate(exp_setup)

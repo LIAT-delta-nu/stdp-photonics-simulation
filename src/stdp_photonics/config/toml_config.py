@@ -12,9 +12,13 @@ def toml_config(section: str | None = None):
             cls,
             path: str | Path,
             section: str | None = section,
+            case: str | None = None,
         ) -> Self:
             with open(path, "rb") as f:
                 data = tomllib.load(f)
+
+            if case is not None:
+                data = data[case]
 
             if section is not None:
                 subsections = section.replace(" ","").split(".")

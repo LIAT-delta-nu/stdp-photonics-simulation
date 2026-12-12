@@ -18,7 +18,7 @@ from stdp_photonics.devices import (
 import stdp_photonics.signals.signals as signals
 from stdp_photonics.spectrum.spectrum import DiscreteSpectrum
 from stdp_photonics.plots import plot_carrier_density, plot_probe_gain_dB, plot_signal_output, plot_modal_gain_minus_alpha
-from stdp_photonics.experiment_setup import ExperimentSetup, add_args_to_parser
+from stdp_photonics.experiment_setup import ExperimentSetup, add_args_to_parser, load_simulation_results_from_dir
 from stdp_photonics.results_manager import save_configs, save_soa_sim_result, create_processed_dir
 
 # The configuration file/s must have 1 or more cases to be run.
@@ -214,6 +214,7 @@ def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationR
         # Probe
         probe_power = sim_params.probe_power
         probe_wavelength = sim_params.probe_wavelength
+        print(probe_wavelength)
         probe_spectrum_idx = spectrum.get_index(probe_wavelength)
         probe_output_spatial_idx = -1 if sim_params.probe_forward else 0
 
@@ -405,8 +406,16 @@ def main():
 
     exp_setup = ExperimentSetup.from_args(args, PumpProbeSoaSimulationParams)
 
-    results = simulate(exp_setup)
-    process(exp_setup, results)
+    if exp_setup.sim_data_dir:
+        results = load_simulation_results_from_dir(exp_setup.sim_data_dir)
+        print(type(results))
+        exp_setup.update_from_dir(PumpProbeSoaSimulationParams)
+    else:
+        results = simulate(exp_setup)
+
+    if exp_setup.process:
+        process(exp_setup=exp_setup, results=results)
+
 
 
 if __name__ == '__main__':

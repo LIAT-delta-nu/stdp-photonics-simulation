@@ -8,7 +8,7 @@ from pathlib import Path
 from argparse import ArgumentParser
 import copy
 
-from stdp_photonics.experiment_setup import ExperimentSetup, add_args_to_parser, load_simulation_results_from_dir
+from stdp_photonics.experiment_setup import ExperimentSetup, add_args_to_parser, load_simulation_results_from_dir_with_subruns
 from stdp_photonics.spectrum import DiscreteSpectrum
 from stdp_photonics.results_manager import (
     save_configs,
@@ -522,7 +522,7 @@ def main():
     exp_setup = ExperimentSetup.from_args(args, TwoPulsesSweepSoaSimulationParams)
 
     if exp_setup.sim_data_dir:
-        results = load_simulation_results_from_dir(exp_setup.sim_data_dir)
+        results = load_simulation_results_from_dir_with_subruns(exp_setup.sim_data_dir)
         exp_setup.update_from_dir(TwoPulsesSweepSoaSimulationParams)
     else:
         results = simulate(exp_setup)
