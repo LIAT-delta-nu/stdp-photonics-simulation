@@ -6,3 +6,4 @@
 **.egg-info
 sim_configs/*
 !sim_configs/examples/
+!sim_configs/saturable_absorption_demo/

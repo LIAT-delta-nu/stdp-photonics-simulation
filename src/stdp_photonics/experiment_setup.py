@@ -205,13 +205,34 @@ def load_sim_and_soa_configs_from_dir(
         if not case_dir.is_dir() or not data_file.is_file():
             continue
 
-        sim_params[case_dir.name] = sim_params_class.from_toml(data_file)
-        soa_material[case_dir.name] = SoaMaterial.from_toml(data_file)
-        soa_dims[case_dir.name] = SoaDimensions.from_toml(data_file)
-        soa_conditions[case_dir.name] = SoaConditions.from_toml(data_file)
+        case = case_dir.name
+
+        sim_params[case] = sim_params_class.from_toml(data_file, case=case)
+        soa_material[case] = SoaMaterial.from_toml(data_file, case=case)
+        soa_dims[case] = SoaDimensions.from_toml(data_file, case=case)
+        soa_conditions[case] = SoaConditions.from_toml(data_file, case=case)
+
 
 
 def load_simulation_results_from_dir(
+    outdir: Path,
+    filename : str = 'soa_sim_results.npz',
+) -> dict[str, dict[str, SoaSimulationResult]]:
+
+    results = {}
+    for case_dir in sorted(outdir.iterdir()):
+
+        data_file = case_dir / filename
+
+        if not case_dir.is_dir() or not data_file.is_file():
+            continue
+
+        results[case_dir.name] = load_soa_sim_result(case_dir, filename=filename)
+
+    return results
+
+
+def load_simulation_results_from_dir_with_subruns(
     outdir: Path,
     filename : str = 'soa_sim_results.npz',
 ) -> dict[str, dict[str, SoaSimulationResult]]:
