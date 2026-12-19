@@ -1,7 +1,7 @@
-[cw_001_mW.soa_conditions]
+[cw_0001_mW.soa_conditions]
 I=0
 
-[cw_001_mW.soa_material]
+[cw_0001_mW.soa_material]
 # Transparency
 n0 = 1.0e24          # Transparency carrier concentration, m^-3
 lambda_0 = 1.585e-6  # Transparency wavelength, m
@@ -20,12 +20,12 @@ C = 4.0e-41           # Auger recombination, m^6/s
 alpha = 1000         # Intrinsic material loss, m^-1
 beta_eff = 7.3e-3     # Effective spontaneous emission factor
 
-[cw_001_mW.soa_dimensions]
+[cw_0001_mW.soa_dimensions]
 L=800e-6
 W=1e-6
 d=65.7e-9    # No esta en el paper directamente. Elegido tal que la probe gain sea aprox 20dB
 
-[cw_001_mW.soa_sim_params]
+[cw_0001_mW.soa_sim_params]
 run_name="sat_absorber_efecto_cw_power"
 # Spatial and spectral discretization
 Nz = 101
