@@ -1,14 +1,15 @@
 import matplotlib.pyplot as plt
-from pathlib import Path
+from matplotlib.patches import Rectangle
+from matplotlib.lines import Line2D
 from matplotlib.axes import Axes
-from matplotlib.colors import TwoSlopeNorm
-from matplotlib.colors import SymLogNorm
-import numpy as np
-from collections.abc import Callable
+from matplotlib.colors import TwoSlopeNorm, SymLogNorm, to_rgba
 import matplotlib.colors as mc
+import numpy as np
+from pathlib import Path
+from collections.abc import Callable, Sequence
 import colorsys
 from functools import wraps
-from matplotlib.lines import Line2D
+from dataclasses import dataclass
 
 # ============================================================
 # Helper functions
@@ -268,6 +269,21 @@ def plot_probe_gain_dB(
 # Plot modal gain - losses
 # ============================================================
 
+@dataclass
+class n_span_annotation:
+    n_min: float
+    n_max: float
+    label: str | None = None
+    color: str | None = None
+    alpha: float = 0.5
+
+@dataclass
+class wavelength_annotation:
+    wavelength: float
+    label: str | None = None
+    color: str | None = None
+    alpha: float = 1.0
+
 def plot_modal_gain_minus_alpha_mesh(
     N, 
     Lambdas, 
@@ -277,6 +293,8 @@ def plot_modal_gain_minus_alpha_mesh(
     log=False,
     outfile: str | Path = None, 
     figsize: tuple = (4.0, 4.0),
+    n_spans_annotations : Sequence[n_span_annotation] | n_span_annotation | None = None,
+    wavelengths_annotations : Sequence[wavelength_annotation] | wavelength_annotation | None = None,
 ):
     fig, ax = plt.subplots(figsize=figsize)
     fig.set_tight_layout(True)
@@ -300,7 +318,6 @@ def plot_modal_gain_minus_alpha_mesh(
         )
     else:
         custom_norm=TwoSlopeNorm(vmin=vmin, vcenter=0., vmax=vmax)
-
 
     im = ax.pcolormesh(
         N, Lambdas, M,
@@ -340,6 +357,74 @@ def plot_modal_gain_minus_alpha_mesh(
 
     ax.tick_params(axis="x", labelrotation=45, which="both")
 
+    # RANGOS DE N MARCADOS CON RECTANGULOS
+
+    if n_spans_annotations is not None and not isinstance(n_spans_annotations, Sequence):
+        n_spans_annotations = [n_spans_annotations]
+
+    n_span_legend_handles = []
+
+    if n_spans_annotations:
+        for n_span in n_spans_annotations:
+            ax.axvspan(
+                n_span.n_min,
+                n_span.n_max,
+                # facecolor=to_rgba(n_span.color, alpha=n_span.alpha),
+                facecolor="none",
+                edgecolor=to_rgba(n_span.color, alpha=n_span.alpha),
+                hatch="xxx",
+                hatch_linewidth=0.5,
+            )
+
+            if n_span.label is not None:
+                n_span_legend_handles.append(
+                    Rectangle(
+                        (0, 0), 1, 1,
+                        # facecolor=to_rgba(n_span.color, alpha=n_span.alpha),
+                        facecolor="none",
+                        edgecolor=to_rgba(n_span.color, alpha=n_span.alpha),
+                        label=n_span.label,
+                        hatch="xxx",
+                    )
+                )
+
+    # WAVELENGTH MARCADAS CON LINEAS HORIZONTALES
+
+    if wavelengths_annotations is not None and not isinstance(wavelengths_annotations, Sequence):
+        wavelengths_annotations = [wavelengths_annotations]
+
+    wavelength_legend_handles = []
+
+    if wavelengths_annotations:
+        for wavelength in wavelengths_annotations:
+            ax.axhline(
+                wavelength.wavelength,
+                color=wavelength.color,
+                alpha=wavelength.alpha,
+            )
+
+            if wavelength.label is not None:
+                wavelength_legend_handles.append(
+                    Line2D(
+                        [0], [0],
+                        color=wavelength.color,
+                        alpha=wavelength.alpha,
+                        label=wavelength.label,
+                    )
+                )
+
+    legend_handles = n_span_legend_handles + wavelength_legend_handles
+
+    if legend_handles:
+        ax.legend(
+            handles=legend_handles,
+            loc="upper center",
+            bbox_to_anchor=(0.5, -0.25),
+            ncol=2,
+        )
+
+    fig.subplots_adjust(bottom=0.3)
+
     if outfile:
         fig.savefig(outfile)
         plt.close(fig)
@@ -360,6 +445,8 @@ def plot_modal_gain_minus_alpha(
     n_wavelength=50,
     title="gm(n,λ)-α",
     figsize=(6.0,4.0),
+    n_spans_annotation : list[n_span_annotation] | n_span_annotation | None = None,
+    wavelengths_annotation : list[wavelength_annotation] | wavelength_annotation | None = None,
     log=False,
     show=False,
     outfile=None,
@@ -373,7 +460,7 @@ def plot_modal_gain_minus_alpha(
     Ns, WLs = np.meshgrid(ns_for_mesh, wavelengths_for_mesh)
     M = modal_gain(Ns, WLs) - alpha
 
-    return plot_modal_gain_minus_alpha_mesh(Ns, WLs, M, title=title, show=show, outfile=outfile, figsize=figsize, log=log)
+    return plot_modal_gain_minus_alpha_mesh(Ns, WLs, M, title=title, show=show, outfile=outfile, figsize=figsize, log=log, n_spans_annotations=n_spans_annotation, wavelengths_annotations=wavelengths_annotation)
 
 # ============================================================
 # Plot pulse energy vs delta t
