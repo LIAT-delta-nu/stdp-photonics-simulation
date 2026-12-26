@@ -517,10 +517,8 @@ def load_soa_sim_result(
 ### configs
 ###
 
-# TODO: load_configs.
-
 def save_configs(
-    soa_conditions: SoaConditions,
+    soa_conditions: dict[SoaConditions] | SoaConditions,
     soa_material: SoaMaterial,
     soa_dims : SoaDimensions,
     sim_params : SoaSimulationParams,
@@ -531,7 +529,12 @@ def save_configs(
     save_dir.mkdir(parents=True, exist_ok=True)
 
     config_outfile = save_dir / "config.toml"
-    soa_conditions.to_toml(config_outfile, case=case)
+    if isinstance(soa_conditions, dict):
+        for soa_name, condition in soa_conditions.items():
+            #TODO: fix, no funciona bien cuando hay un punto dentro de section.
+            condition.to_toml(config_outfile, case=case, section = f"{condition._toml_section}.{soa_name}")
+    else:
+        soa_conditions.to_toml(config_outfile, case=case)
     soa_material.to_toml(config_outfile, case=case)
     soa_dims.to_toml(config_outfile, case=case)
     sim_params.to_toml(config_outfile, case=case)

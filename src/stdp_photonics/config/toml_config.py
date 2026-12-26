@@ -7,13 +7,19 @@ from typing import Self
 
 def toml_config(section: str | None = None):
     def decorator(cls):
+        cls._toml_section = section
+
         @classmethod
         def from_toml(
             cls,
             path: str | Path,
-            section: str | None = section,
+            section: str | None = None,
             case: str | None = None,
         ) -> Self:
+
+            if section is None:
+                section = cls._toml_section
+
             with open(path, "rb") as f:
                 data = tomllib.load(f)
 
@@ -27,9 +33,21 @@ def toml_config(section: str | None = None):
 
             return cls(**data)
 
-        def update_from_toml(self, path: str | Path, section: str=section) -> Self:
+        def update_from_toml(
+            self, 
+            path: str | Path, 
+            section: str | None = None,
+            case: str | None = None,
+        ) -> Self:
+            
+            if section is None:
+                section = cls._toml_section
+
             with open(path, "rb") as f:
                 data = tomllib.load(f)
+
+            if case is not None:
+                data = data[case]
 
             if section is not None:
                 subsections = section.replace(" ","").split(".")
@@ -45,7 +63,11 @@ def toml_config(section: str | None = None):
 
             return self
 
-        def to_toml(self, path: str | Path, section: str=section, case: str="case"):
+        def to_toml(self, path: str | Path, section: str | None=None, case: str="case"):
+
+            if section is None:
+                section = cls._toml_section
+
             path = Path(path)
             if path.exists():
                 with path.open("rb") as field:

@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from datetime import datetime
 import copy
 import numpy as np
+from collections.abc import Sequence
 
 from stdp_photonics.devices import (
     SoaConditions,
@@ -29,7 +30,7 @@ class ExperimentSetup:
     cases: list[str]
     default_case: str
 
-    soa_conditions: dict[str, SoaConditions]
+    soa_conditions: dict[str, SoaConditions | dict[str, SoaConditions]]
     soa_material: dict[str, SoaMaterial]
     soa_dims: dict[str, SoaDimensions]
     sim_params: dict[str, SoaSimulationParams]
@@ -43,16 +44,27 @@ class ExperimentSetup:
         cls,
         args,
         sim_params_class: type[SoaSimulationParams],
-        timestamp=None,
+        # soa_names: tuple[str] | None = None,
+        timestamp: str | None = None,
     ) -> ExperimentSetup:
-
+        """
+        args: cmdline args as returned by ArgumentParser.parse_args()
+        sim_params_class: Class which contains the simulation parameters. 
+            It is specific to each simulation type (PumpProbe, TwoPulses, etc.).
+            It must be a child of SoaSimulationParams.
+        # soa_names: Names of all the SOAs for which to load SoaConditions.
+        #     Currently only used for TwoSoas type simulation (not used for PumpProbe, TwoPulses, or TwoPulsesSweep)
+        #     If present, ExperimentSetup.soa_conditions[case] is a dictionary where each key is a soa name and the value is the SoaConditions object
+        #     If not present, ExperimentSetup.soa_conditions[case] is a SoaConditions object
+        """
         sim_data_dir = args.sim_data_dir
         process = not args.no_processing
         outdir = args.outdir
+        soa_names = args.soa_names
 
         # output directory is defined by the following configs:
-        # - 1. outdir cli argument (highest priority)
-        # - 2. sim_data_dir parent directory, if sim_data_dir is passed as cli argument
+        # - 1. sim_data_dir parent directory, if sim_data_dir is passed as cli argument (highest priority)
+        # - 2. outdir cli argument 
         # - 3. Directory specified in DEFAULT_OUTDIR variable
 
         if outdir is None:
@@ -86,56 +98,47 @@ class ExperimentSetup:
 
         default_case = args.default_case or cases[0]
 
-        default_soa_conditions = SoaConditions.from_toml(
-            soa_conditions_file, f"{default_case}.soa_conditions"
-        )
+        if soa_names is None:
+            default_soa_conditions = SoaConditions.from_toml(soa_conditions_file, case=default_case)
+        else: 
+            default_soa_conditions = {
+                soa_name: SoaConditions.from_toml(
+                    soa_conditions_file, 
+                    case=default_case,
+                    section=f"{SoaConditions._toml_section}.{soa_name}"
+                ) for soa_name in soa_names
+            }
 
-        default_soa_material = SoaMaterial.from_toml(
-            soa_material_file, f"{default_case}.soa_material"
-        )
+        default_soa_material = SoaMaterial.from_toml(soa_material_file, case=default_case)
 
-        default_soa_dims = SoaDimensions.from_toml(
-            soa_dims_file, f"{default_case}.soa_dimensions"
-        )
+        default_soa_dims = SoaDimensions.from_toml(soa_dims_file, case=default_case)
 
-        default_sim_params = sim_params_class.from_toml(
-            sim_params_file, f"{default_case}.soa_sim_params"
-        )
+        default_sim_params = sim_params_class.from_toml(sim_params_file, case=default_case)
 
         # Load all cases:
         # 1. Load default values
         # 2. Override with any case-specific modification
         # 3. Override with any cli parameter
         for case in cases:
-            # Apply case-specific TOML overrides
-            soa_conditions[case] = copy.copy(
-                default_soa_conditions
-            )
-            soa_conditions[case].update_from_toml(
-                soa_conditions_file, f"{case}.soa_conditions"
-            ).update_from_cli_args(args)
+            soa_conditions[case] = copy.copy(default_soa_conditions)
+            if soa_names is None:
+                soa_conditions[case].update_from_toml(soa_conditions_file, case=case).update_from_cli_args(args)
+            else: 
+                for soa_name in soa_names:
+                    soa_conditions[case][soa_name].update_from_toml(
+                        soa_conditions_file,
+                        case=case,
+                        section=f"{SoaConditions._toml_section}.{soa_name}"
+                    ).update_from_cli_args(args)
 
-            soa_material[case] = copy.copy(
-                default_soa_material
-            )
-            soa_material[case].update_from_toml(
-                soa_material_file, f"{case}.soa_material"
-            ).update_from_cli_args(args)
+            soa_material[case] = copy.copy(default_soa_material)
+            soa_material[case].update_from_toml(soa_material_file, case=case).update_from_cli_args(args)
 
-            soa_dims[case] = copy.copy(
-                default_soa_dims
-            )
-            soa_dims[case].update_from_toml(
-                soa_dims_file, f"{case}.soa_dimensions"
-            ).update_from_cli_args(args)
+            soa_dims[case] = copy.copy(default_soa_dims)
+            soa_dims[case].update_from_toml(soa_dims_file, case=case).update_from_cli_args(args)
 
-            sim_params[case] = copy.copy(
-                default_sim_params
-            )
-            sim_params[case].update_from_toml(
-                sim_params_file, f"{case}.soa_sim_params"
-            ).update_from_cli_args(args)
-
+            sim_params[case] = copy.copy(default_sim_params)
+            sim_params[case].update_from_toml(sim_params_file, case=case).update_from_cli_args(args)
 
         soa_conditions["default"] = soa_conditions[default_case]
         soa_material["default"] = soa_material[default_case]
@@ -145,7 +148,6 @@ class ExperimentSetup:
         # Timestamp
         if not timestamp:
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-
 
         # Full run name
         sim_type_name=sim_params["default"].sim_type_name
