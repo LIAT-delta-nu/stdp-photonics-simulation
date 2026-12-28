@@ -76,11 +76,15 @@ def toml_config(section: str | None = None):
                 data = {}
 
             case_table = data.setdefault(case, {})
-            subsection_table = case_table.setdefault(section, {})
+            subsections = section.replace(" ","").split(".")
+            section_table = case_table.setdefault(subsections[0], {})
+            # Handle the case where the section argument has subsections, separated by dots.
+            for subsection in subsections[1:]:
+                section_table = section_table.setdefault(subsection, {})
 
             for field in fields(self):
                 if isinstance(getattr(self, field.name), (int, float, str, bool, list, tuple, dict)):
-                    subsection_table[field.name]= getattr(self, field.name)
+                    section_table[field.name]= getattr(self, field.name)
 
             with open(path, "wb") as f:
                 tomli_w.dump(data, f)
