@@ -107,6 +107,9 @@ class ExperimentSetup:
 
         default_sim_params = sim_params_class.from_toml(sim_params_file, case=default_case)
 
+        if hasattr(sim_params_class,"soa_names") and hasattr(args, "soa_names"):
+            default_sim_params.soa_names = args.soa_names
+        
         if hasattr(sim_params_class,"soa_names"):
             default_soa_conditions = {
                 soa_name: SoaConditions.from_toml(
