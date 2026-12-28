@@ -155,6 +155,7 @@ def plot_signal_output(
     ax: Axes = None,
     show: bool = False,
     figsize: tuple = (6, 4.0),
+    rasterized=False,
 ):
     if ax:
         fig = ax.figure
@@ -168,7 +169,8 @@ def plot_signal_output(
         signal_output,
         label=label,
         color=color,
-        linestyle=linestyle
+        linestyle=linestyle,
+        rasterized=rasterized,
     )
 
     ax.set_xlabel(xlabel)
@@ -488,6 +490,7 @@ def plot_input_output(
     output : np.ndarray,  
     t : np.ndarray, 
     ax : Axes = None,
+    rasterized=False,
 ):
 
     plot_signal_output(
@@ -497,6 +500,7 @@ def plot_input_output(
         # outfile=save_dir / "forward_input_output.svg",
         ax=ax,
         show=False,
+        rasterized=rasterized,
     )
     plot_signal_output(
         t,
@@ -505,6 +509,7 @@ def plot_input_output(
         # outfile=save_dir / "forward_input_output.svg",
         ax=ax,
         show=False,
+        rasterized=rasterized,
     )
 
 @standard_x_vs_y_plot(default_y_label='Power [W]', default_x_label='time [ps]', default_title='2 pulses input and output powers')
@@ -515,6 +520,7 @@ def plot_2_pulses(
     output_power_pulse_2 : np.ndarray,
     t : np.ndarray,
     ax : Axes = None,
+    rasterized=False,
 ):
     # Forward input and output filtered at pulses wavelengths
     pulse_1_output_color = 'b'
@@ -532,6 +538,7 @@ def plot_2_pulses(
         color=pulse_1_input_color,
         ax=ax,
         show=False,
+        rasterized=rasterized,
     )
 
     plot_signal_output(
@@ -543,6 +550,7 @@ def plot_2_pulses(
         color=pulse_1_output_color,
         linestyle=output_linestyle,
         show=False,
+        rasterized=rasterized,
     )
 
     plot_signal_output(
@@ -554,6 +562,7 @@ def plot_2_pulses(
         linestyle=input_linestyle,
         color=pulse_2_input_color,
         show=False,
+        rasterized=rasterized,
     )
 
     plot_signal_output(
@@ -565,6 +574,7 @@ def plot_2_pulses(
         color=pulse_2_output_color,
         linestyle=output_linestyle,
         show=False,
+        rasterized=rasterized,
     )
 
 @standard_x_vs_y_plot(default_y_label='Power [W]', default_x_label='time [ps]', default_title='2 pulses input and output powers')
@@ -572,6 +582,7 @@ def plot_pulse_2_delta_t_sweep(
     ts_minus_t1: list[np.ndarray],
     output_powers_pulse_2: list[np.ndarray], 
     delta_t_peaks: list[float],
+    rasterized=False,
     ax : Axes = None,
 ):
     # Forward input and output filtered at pulses wavelengths
@@ -626,6 +637,7 @@ def plot_pulse_2_delta_t_sweep(
             # outfile=save_dir / "forward_input_output.svg",
             linestyle=output_linestyle,
             color=pulse_2_output_color,
+            rasterized=rasterized,
             show=False,
         )
         ax.axvline(x=delta_t_peak*1e12, color=pulse_2_output_color, linewidth=t_peak_2_linewidth, linestyle=t_peak_2_linestyle)
