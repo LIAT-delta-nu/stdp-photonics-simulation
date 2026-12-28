@@ -4,7 +4,7 @@ from pathlib import Path
 from dataclasses import dataclass
 from datetime import datetime
 import copy
-import numpy as np
+import re
 from collections.abc import Sequence
 
 from stdp_photonics.devices import (
@@ -38,6 +38,9 @@ class ExperimentSetup:
     sim_data_dir : Path | str | None
     outdir : Path | str | None
     process : bool
+    fast : bool
+    img_out_type : str
+    img_out_raster : bool
 
     @classmethod
     def from_args(
@@ -61,6 +64,7 @@ class ExperimentSetup:
         process = not args.no_processing
         outdir = args.outdir
         soa_names = args.soa_names
+        fast = args.fast
 
         # output directory is defined by the following configs:
         # - 1. sim_data_dir parent directory, if sim_data_dir is passed as cli argument (highest priority)
@@ -115,6 +119,14 @@ class ExperimentSetup:
 
         default_sim_params = sim_params_class.from_toml(sim_params_file, case=default_case)
 
+        if fast:
+            default_sim_params.Nz = 11
+            img_out_type = 'pdf'
+            img_out_raster = True
+        else:
+            img_out_type = 'svg'
+            img_out_raster = False
+
         # Load all cases:
         # 1. Load default values
         # 2. Override with any case-specific modification
@@ -167,6 +179,9 @@ class ExperimentSetup:
             sim_data_dir=sim_data_dir,
             outdir=outdir,
             process=process,
+            fast=fast,
+            img_out_type=img_out_type,
+            img_out_raster=img_out_raster,
             cases=cases,
             default_case=default_case,
             soa_conditions=soa_conditions,
@@ -212,8 +227,13 @@ def load_sim_and_soa_configs_from_dir(
         sim_params[case] = sim_params_class.from_toml(data_file, case=case)
         soa_material[case] = SoaMaterial.from_toml(data_file, case=case)
         soa_dims[case] = SoaDimensions.from_toml(data_file, case=case)
-        soa_conditions[case] = SoaConditions.from_toml(data_file, case=case)
 
+        if hasattr(sim_params[case], "soa_names"):
+            soa_conditions[case] = {}
+            for soa_name in sim_params[case].soa_names:
+                soa_conditions[case][soa_name] = SoaConditions.from_toml(data_file, case=case, section=f"{SoaConditions._toml_section}.{soa_name}")
+        else:
+            soa_conditions[case] = SoaConditions.from_toml(data_file, case=case)
 
 
 def load_simulation_results_from_dir(
@@ -254,6 +274,42 @@ def load_simulation_results_from_dir_with_subruns(
                 continue
 
             case_results[run_dir.name] = load_soa_sim_result(run_dir, filename=filename)
+
+        if case_results:
+            results[case_dir.name] = case_results
+
+    return results
+
+
+def load_simulation_results_from_dir_with_subruns_multiple_soas(
+    outdir: Path,
+    base_filename : str = 'soa_sim_results',
+    extension : str = 'npz',
+) -> dict[str, dict[str, dict[str, SoaSimulationResult]]]:
+
+    regex_pattern = re.compile(rf"(.*)_{re.escape(base_filename)}\.{re.escape(extension.lstrip('.'))}")
+
+    results = {}
+
+    for case_dir in sorted(outdir.iterdir()):
+
+        if not case_dir.is_dir():
+            continue
+
+        case_results = {}
+        for run_dir in sorted(case_dir.iterdir()):
+            if not run_dir.is_dir():
+                continue
+
+            run_results = {}
+            run_results = {
+                match.group(1): load_soa_sim_result(run_dir, filename=filename.name)
+                for filename in sorted(run_dir.iterdir())
+                if filename.is_file() and (match := regex_pattern.fullmatch(filename.name))
+            }
+
+            if run_results:
+                case_results[run_dir.name] = run_results
 
         if case_results:
             results[case_dir.name] = case_results
@@ -314,3 +370,10 @@ def add_args_to_parser(
         action='store_true',
         help="If present, the processing of the simulation data is ommitted.",
     )
+
+    parser.add_argument(
+        "--fast",
+        action='store_true',
+        help="If present, simulation uses lower spatial resolution and processing outputs figures with lower quality to speed up execution.",
+    )
+

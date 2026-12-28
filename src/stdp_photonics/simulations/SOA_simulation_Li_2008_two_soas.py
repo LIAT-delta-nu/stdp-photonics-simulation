@@ -29,7 +29,7 @@ from stdp_photonics.plots import (
     n_span_annotation,
     wavelength_annotation,
 )
-from stdp_photonics.experiment_setup import add_args_to_parser, ExperimentSetup, load_simulation_results_from_dir_with_subruns
+from stdp_photonics.experiment_setup import add_args_to_parser, ExperimentSetup, load_simulation_results_from_dir_with_subruns_multiple_soas
 from stdp_photonics.results_manager import save_configs, save_soa_sim_result, create_processed_dir, save_pulse_measurements
 
 # The configuration file/s must have 1 or more cases to be run.
@@ -293,6 +293,9 @@ def simulate(exp_setup : ExperimentSetup) -> dict[str, dict[str, dict[str,SoaSim
 
 
 def process(exp_setup : ExperimentSetup, results :  dict[str, dict[str, dict[str,SoaSimulationResult]]]):
+    img_ext = exp_setup.img_out_type
+    rasterized = exp_setup.img_out_raster
+    
     if VERBOSE:
         print(f"\n\n********* PROCESSING START *********\n\n")
 
@@ -389,7 +392,8 @@ def process(exp_setup : ExperimentSetup, results :  dict[str, dict[str, dict[str
                     output_power_pulse_1=output_power_pulse_1,
                     output_power_pulse_2=output_power_pulse_2,
                     t=t_eval,
-                    outfile=single_run_processed_save_dir / f"{soa_name}_pulses_input_output.svg",
+                    rasterized=rasterized,
+                    outfile=single_run_processed_save_dir / f"{soa_name}_pulses_input_output.{img_ext}",
                 )
 
                 ###
@@ -411,15 +415,17 @@ def process(exp_setup : ExperimentSetup, results :  dict[str, dict[str, dict[str
                     input=input_power_forward,
                     output=output_power_forward,
                     t=t_eval,
+                    rasterized=rasterized,
                     title="Input and output (forward propagation)",
-                    outfile=single_run_processed_save_dir / f"{soa_name}_power_forward_propagation.svg",
+                    outfile=single_run_processed_save_dir / f"{soa_name}_power_forward_propagation.{img_ext}",
                 )
                 plot_input_output(
                     input=input_power_backward,
                     output=output_power_backward,
                     t=t_eval,
+                    rasterized=rasterized,
                     title="Input and output (backward propagation)",
-                    outfile = single_run_processed_save_dir / f"{soa_name}_power_backward_propagation.svg",
+                    outfile = single_run_processed_save_dir / f"{soa_name}_power_backward_propagation.{img_ext}",
                 )
 
                 # Plot and save input and output power signals (normalized)
@@ -433,16 +439,18 @@ def process(exp_setup : ExperimentSetup, results :  dict[str, dict[str, dict[str
                     output=output_power_forward/np.max(output_power_forward),
                     t=t_eval,
                     ylabel="Normalized power [a.u.]",
+                    rasterized=rasterized,
                     title=f"{soa_name}: Normalized input and output (forward propagation)",
-                    outfile=single_run_processed_save_dir / f"{soa_name}_power_forward_propagation_normalized.svg",
+                    outfile=single_run_processed_save_dir / f"{soa_name}_power_forward_propagation_normalized.{img_ext}",
                 )
                 plot_input_output(
                     input=input_power_backward_normalized,
                     output=output_power_backward/np.max(output_power_backward),
                     t=t_eval,
                     ylabel="Normalized power [a.u.]",
+                    rasterized=rasterized,
                     title=f"{soa_name}: Normalized input and output (backward propagation)",
-                    outfile = single_run_processed_save_dir / f"{soa_name}_power_backward_propagation_normalized.svg",
+                    outfile = single_run_processed_save_dir / f"{soa_name}_power_backward_propagation_normalized.{img_ext}",
                 )
 
                 ###
@@ -489,13 +497,13 @@ def process(exp_setup : ExperimentSetup, results :  dict[str, dict[str, dict[str
             plot_energy_vs_delta_t(
                 energy=energies_pulse_2, 
                 delta_t=delta_t_peaks,
-                outfile=case_processed_save_dir / f"{soa_name}_energy_vs_delta_t.svg"
+                outfile=case_processed_save_dir / f"{soa_name}_energy_vs_delta_t.{img_ext}"
             )
 
             plot_peak_power_vs_delta_t(
                 peak_power=peak_powers_pulse_2, 
                 delta_t=delta_t_peaks,
-                outfile=case_processed_save_dir / f"{soa_name}_peak_power_vs_delta_t.svg"
+                outfile=case_processed_save_dir / f"{soa_name}_peak_power_vs_delta_t.{img_ext}"
             )
 
             # Get the result of the first iteration of the current case and the current soa
@@ -510,7 +518,8 @@ def process(exp_setup : ExperimentSetup, results :  dict[str, dict[str, dict[str
                 output_powers_pulse_2, 
                 delta_t_peaks,
                 figsize=(6.0, 4.0),
-                outfile=case_processed_save_dir / f"{soa_name}_2_pulses_sweep.svg"
+                rasterized=rasterized,
+                outfile=case_processed_save_dir / f"{soa_name}_2_pulses_sweep.{img_ext}"
             )
 
             # Modal gain and loss
@@ -529,7 +538,7 @@ def process(exp_setup : ExperimentSetup, results :  dict[str, dict[str, dict[str
                 title="gm(n,λ)-α",
                 wavelengths_annotation=wavelengths_annotation,
                 n_spans_annotation=n_ss_annotation,
-                outfile=case_processed_save_dir / f"{soa_name}_modal_gain_minus_alpha.svg",
+                outfile=case_processed_save_dir / f"{soa_name}_modal_gain_minus_alpha.{img_ext}",
             )
 
             plot_modal_gain_minus_alpha(
@@ -542,7 +551,7 @@ def process(exp_setup : ExperimentSetup, results :  dict[str, dict[str, dict[str
                 title="gm(n,λ)",
                 wavelengths_annotation=wavelengths_annotation,
                 n_spans_annotation=n_ss_annotation,
-                outfile=case_processed_save_dir / f"{soa_name}_modal_gain.svg",
+                outfile=case_processed_save_dir / f"{soa_name}_modal_gain.{img_ext}",
             )
 
         if VERBOSE:
@@ -551,6 +560,7 @@ def process(exp_setup : ExperimentSetup, results :  dict[str, dict[str, dict[str
 
     if VERBOSE:
         print(f"\n\n********* PROCESSING END *********\n\n")
+
 
 def main():
 
@@ -561,8 +571,8 @@ def main():
     exp_setup = ExperimentSetup.from_args(args, TwoSoasSweepSoaSimulationParams)
 
     if exp_setup.sim_data_dir:
-        results = load_simulation_results_from_dir_with_subruns(exp_setup.sim_data_dir)
         exp_setup.update_from_dir(TwoSoasSweepSoaSimulationParams)
+        results = load_simulation_results_from_dir_with_subruns_multiple_soas(exp_setup.sim_data_dir)
     else:
         results = simulate(exp_setup)
 
