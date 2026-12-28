@@ -63,7 +63,6 @@ class ExperimentSetup:
         sim_data_dir = args.sim_data_dir
         process = not args.no_processing
         outdir = args.outdir
-        soa_names = args.soa_names
         fast = args.fast
 
         # output directory is defined by the following configs:
@@ -102,22 +101,22 @@ class ExperimentSetup:
 
         default_case = args.default_case or cases[0]
 
-        if soa_names is None:
-            default_soa_conditions = SoaConditions.from_toml(soa_conditions_file, case=default_case)
-        else: 
-            default_soa_conditions = {
-                soa_name: SoaConditions.from_toml(
-                    soa_conditions_file, 
-                    case=default_case,
-                    section=f"{SoaConditions._toml_section}.{soa_name}"
-                ) for soa_name in soa_names
-            }
-
         default_soa_material = SoaMaterial.from_toml(soa_material_file, case=default_case)
 
         default_soa_dims = SoaDimensions.from_toml(soa_dims_file, case=default_case)
 
         default_sim_params = sim_params_class.from_toml(sim_params_file, case=default_case)
+
+        if hasattr(sim_params_class,"soa_names"):
+            default_soa_conditions = {
+                soa_name: SoaConditions.from_toml(
+                    soa_conditions_file, 
+                    case=default_case,
+                    section=f"{SoaConditions._toml_section}.{soa_name}"
+                ) for soa_name in default_sim_params.soa_names
+            }
+        else: 
+            default_soa_conditions = SoaConditions.from_toml(soa_conditions_file, case=default_case)
 
         if fast:
             default_sim_params.Nz = 11
@@ -133,15 +132,15 @@ class ExperimentSetup:
         # 3. Override with any cli parameter
         for case in cases:
             soa_conditions[case] = copy.copy(default_soa_conditions)
-            if soa_names is None:
-                soa_conditions[case].update_from_toml(soa_conditions_file, case=case).update_from_cli_args(args)
-            else: 
-                for soa_name in soa_names:
+            if hasattr(sim_params_class,"soa_names"):
+                for soa_name in default_sim_params.soa_names:
                     soa_conditions[case][soa_name].update_from_toml(
                         soa_conditions_file,
                         case=case,
                         section=f"{SoaConditions._toml_section}.{soa_name}"
                     ).update_from_cli_args(args)
+            else: 
+                soa_conditions[case].update_from_toml(soa_conditions_file, case=case).update_from_cli_args(args)
 
             soa_material[case] = copy.copy(default_soa_material)
             soa_material[case].update_from_toml(soa_material_file, case=case).update_from_cli_args(args)
