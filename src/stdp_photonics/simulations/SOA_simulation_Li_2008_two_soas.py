@@ -4,7 +4,6 @@ OUTDIR = "./out"
 import numpy as np
 import csv
 from dataclasses import dataclass
-from pathlib import Path
 from collections.abc import Callable
 from argparse import ArgumentParser
 if VERBOSE:
@@ -203,7 +202,6 @@ class TwoSoasSweepSoaSimulationParams(SoaSimulationParams):
         return signals_backward
 
 
-
 def simulate(exp_setup : ExperimentSetup) -> dict[str, dict[str, dict[str,SoaSimulationResult]]]:
     if VERBOSE:
         print(f"\n\n********* SIMULATION START *********\n\n")
@@ -213,7 +211,7 @@ def simulate(exp_setup : ExperimentSetup) -> dict[str, dict[str, dict[str,SoaSim
     save_dir = exp_setup.outdir / exp_setup.full_run_name 
     for case in exp_setup.cases:
         if VERBOSE:
-            print(f"= Simulating {case}: Initial conditions")
+            print(f"= Simulating {case}")
 
         results[case] = {}
 
@@ -229,7 +227,7 @@ def simulate(exp_setup : ExperimentSetup) -> dict[str, dict[str, dict[str,SoaSim
         #########################################
         # Simulation to find initial condition  #
         #########################################
-
+        
         for soa_name, soa_conditions in soa_conditions_all.items():
             if VERBOSE:
                 print(f"== {soa_name}: Initial condition")
@@ -249,19 +247,19 @@ def simulate(exp_setup : ExperimentSetup) -> dict[str, dict[str, dict[str,SoaSim
             ## Simulate SOA propagation with probe and without pump to find steady state n(z)
             result_sim_for_init_cond = sim_for_init_cond.run()
 
-        ##################################################
-        # Run main simulations                           #
-        ##################################################
+            ##################################################
+            # Run main simulations                           #
+            ##################################################
 
-        if VERBOSE:
-            print(f" = Simulating {case}: Main simulations")
+            if VERBOSE:
+                print(f"== {soa_name}: Main simulations")
 
-        for i in range(sim_params_base.pulse_2_t_peak_N):
-            single_run_name = str(i)
-            results[case][single_run_name] = {}
-            for soa_name, soa_conditions in soa_conditions_all.items():
+            for i in range(sim_params_base.pulse_2_t_peak_N):
+                single_run_name = str(i)
+                results[case].setdefault(single_run_name, {})
+                # for soa_name, soa_conditions in soa_conditions_all.items():
                 if VERBOSE:
-                    print(f"== Main simulation {i+1}/{sim_params_base.pulse_2_t_peak_N} -- {soa_name}")
+                    print(f"=== Main simulation {i+1}/{sim_params_base.pulse_2_t_peak_N} -- {soa_name}")
                 sim_params_main = copy.copy(sim_params_base)
                 sim_params_main.i = i
 
