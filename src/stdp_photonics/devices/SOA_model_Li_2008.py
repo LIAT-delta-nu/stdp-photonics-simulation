@@ -269,11 +269,12 @@ class SoaSimulation():
             rtol=1e-10,
             atol=1e0,
             first_step=10e-12,
+            # max_step=100e-12,
         )
         if VERBOSE:
             stop_1 = time.perf_counter()
             elapsed_1 = stop_1 - start_1
-            print(f"solve_ivp execution time: {elapsed_1} seconds.")
+            print(f"solve_ivp execution time: {elapsed_1} seconds ({solution.nfev} function calls).")
 
         t = solution.t
         z = self.z
