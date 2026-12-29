@@ -489,10 +489,12 @@ def process(exp_setup : ExperimentSetup, results :  dict[str, dict[str, dict[str
 
         case_processed_save_dir = create_processed_dir(case_save_dir)
         case_processed_save_dir.mkdir(parents=True, exist_ok=True)
-
-        for soa_name, result in single_run_results.items():
+        
+        sim_params = copy.copy(sim_params_base)
+        for j, (soa_name, result) in enumerate(single_run_results.items()):
             if VERBOSE:
                 print(f"Processing {soa_name}...")
+            sim_params.j = j
             energies_pulse_2 = [v[f"{soa_name}_output_pulse_2_measurements"]["energy"] for v in case_pulse_measurements.values()]
             peak_powers_pulse_2 = [v[f"{soa_name}_output_pulse_2_measurements"]["P_peak"] for v in case_pulse_measurements.values()]
             delta_t_peaks = sim_params_base.pulse_2_t_peak_sweep - sim_params_base.pulse_1_t_peak
