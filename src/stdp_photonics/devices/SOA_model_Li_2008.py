@@ -257,7 +257,7 @@ class SoaSimulation():
         self.input_signals_forward_list = [no_signal] + sim_params.input_signals_forward_list.copy()
         self.input_signals_backward_list = [no_signal] + sim_params.input_signals_backward_list.copy()
 
-    def run(self) -> SoaSimulationResult:
+    def run(self, max_step=np.inf) -> SoaSimulationResult:
         if VERBOSE:
             start_1 = time.perf_counter()
             print("Starting simulation...")
@@ -268,8 +268,8 @@ class SoaSimulation():
             method="BDF",
             rtol=1e-10,
             atol=1e0,
-            first_step=10e-12,
-            # max_step=100e-12,
+            # first_step=10e-12,
+            max_step=max_step,
         )
         if VERBOSE:
             stop_1 = time.perf_counter()

@@ -2,7 +2,6 @@ VERBOSE = True
 OUTDIR = "./out"
 
 import numpy as np
-import csv
 from dataclasses import dataclass
 from collections.abc import Callable
 from argparse import ArgumentParser
@@ -60,14 +59,14 @@ class TwoSoasSweepSoaSimulationParams(SoaSimulationParams):
 
     # Pulse_1
     pulse_1_wavelength: float = 1551e-9
-    pulse_1_power_peak: float = 5e-3
+    pulse_1_power_peak: tuple[float, ...] = (5e-3, 5e-3)
     pulse_1_width: float = 65e-12
     pulse_1_t_peak: float = 200e-12
     pulse_1_forward : bool = True
 
     # Pulse_2
     pulse_2_wavelength: float = 1560e-9
-    pulse_2_power_peak: float = 5e-3
+    pulse_2_power_peak: tuple[float, ...] = (5e-3, 5e-3)
     pulse_2_width: float = 65e-12
     pulse_2_forward : bool = True
     pulse_2_t_peak_min : float = 100e-12
@@ -76,13 +75,16 @@ class TwoSoasSweepSoaSimulationParams(SoaSimulationParams):
     
     # Pump CW
     pump_cw_wavelength: float = 1580e-9
-    pump_cw_power: float = 5e-3
+    pump_cw_power: tuple[float, ...] = (5e-3, 5e-3)
     pump_cw_forward: bool = True
 
     soa_names : tuple[str, ...] = ("soa_0", "soa_1")
     
     i : int = 0 # sweep iteration. This determines the time of the 2 pulse
-                # current_iteration_pulse_2_t_peak = self.pulse_2_t_peak_sweep[self.i]
+                # Example: current_iteration_pulse_2_t_peak = self.pulse_2_t_peak_sweep[self.i]
+
+    j: int = 0  # SOA index This determines which SOA is described by this instance.
+                # Example: current_soa_name = self.soa_names[self.j]
     
     @property
     def pulse_2_t_peak_sweep(self):
@@ -103,7 +105,7 @@ class TwoSoasSweepSoaSimulationParams(SoaSimulationParams):
         signals_forward = []
         if self.pulse_1_forward:
             pulse_1_t_peak = self.pulse_1_t_peak
-            pulse_1_power_peak = self.pulse_1_power_peak
+            pulse_1_power_peak = self.pulse_1_power_peak[self.j]
             pulse_1_wavelength = self.pulse_1_wavelength
             pulse_1_width = self.pulse_1_width
 
@@ -121,7 +123,7 @@ class TwoSoasSweepSoaSimulationParams(SoaSimulationParams):
         ## Pulse 2
         if self.pulse_2_forward:
             pulse_2_t_peak = self.pulse_2_t_peak
-            pulse_2_power_peak = self.pulse_2_power_peak
+            pulse_2_power_peak = self.pulse_2_power_peak[self.j]
             pulse_2_wavelength = self.pulse_2_wavelength
             pulse_2_width = self.pulse_2_width
 
@@ -155,7 +157,7 @@ class TwoSoasSweepSoaSimulationParams(SoaSimulationParams):
         ## Pulse 1
         if not self.pulse_1_forward:
             pulse_1_t_peak = self.pulse_1_t_peak
-            pulse_1_power_peak = self.pulse_1_power_peak
+            pulse_1_power_peak = self.pulse_1_power_peak[self.j]
             pulse_1_wavelength = self.pulse_1_wavelength
             pulse_1_width = self.pulse_1_width
 
@@ -173,7 +175,7 @@ class TwoSoasSweepSoaSimulationParams(SoaSimulationParams):
         ## Pulse 2
         if not self.pulse_2_forward:
             pulse_2_t_peak = self.pulse_2_t_peak
-            pulse_2_power_peak = self.pulse_2_power_peak
+            pulse_2_power_peak = self.pulse_2_power_peak[self.j]
             pulse_2_wavelength = self.pulse_2_wavelength
             pulse_2_width = self.pulse_2_width
 
@@ -191,7 +193,7 @@ class TwoSoasSweepSoaSimulationParams(SoaSimulationParams):
 
         ## Pump CW
         if not self.pump_cw_forward:
-            pump_cw_power = self.pump_cw_power
+            pump_cw_power = self.pump_cw_power[self.j]
             pump_cw_wavelength = self.pump_cw_wavelength
             pump_cw_signal = self.spectrum.monochromatic_signal_to_full_spectrum(
                 signal_power=lambda _ : pump_cw_power,
@@ -228,14 +230,15 @@ def simulate(exp_setup : ExperimentSetup) -> dict[str, dict[str, dict[str,SoaSim
         # Simulation to find initial condition  #
         #########################################
         
-        for soa_name, soa_conditions in soa_conditions_all.items():
+        for j, (soa_name, soa_conditions) in enumerate(soa_conditions_all.items()):
             if VERBOSE:
                 print(f"== {soa_name}: Initial condition")
             sim_params_for_init_cond : TwoSoasSweepSoaSimulationParams = copy.copy(sim_params_base)
             sim_params_for_init_cond.t_start = 0
             sim_params_for_init_cond.t_end = 3e-3
-            sim_params_for_init_cond.pulse_1_power_peak = 0.0
-            sim_params_for_init_cond.pulse_2_power_peak = 0.0
+            sim_params_for_init_cond.pulse_1_power_peak = (0.0,) * len(sim_params_base.pulse_1_power_peak)
+            sim_params_for_init_cond.pulse_2_power_peak = (0.0,) * len(sim_params_base.pulse_2_power_peak)
+            sim_params_for_init_cond.j = j
 
             sim_for_init_cond : SoaSimulation = SoaSimulation(
                 sim_params=sim_params_for_init_cond,
@@ -262,6 +265,7 @@ def simulate(exp_setup : ExperimentSetup) -> dict[str, dict[str, dict[str,SoaSim
                     print(f"=== Main simulation {i+1}/{sim_params_base.pulse_2_t_peak_N} -- {soa_name}")
                 sim_params_main = copy.copy(sim_params_base)
                 sim_params_main.i = i
+                sim_params_main.j = j
 
                 # Use steady state n(z) (without input signals) as initial condition for main simulation
                 sim_params_main.n_initial = result_sim_for_init_cond.n[:, -1]
@@ -273,7 +277,7 @@ def simulate(exp_setup : ExperimentSetup) -> dict[str, dict[str, dict[str,SoaSim
                     soa_material=soa_material,
                     soa_dims=soa_dims,
                 )
-                sim_result_main = sim_main.run()
+                sim_result_main = sim_main.run(max_step=150e-12)    # max_step to avoid the solver skipping the pulse
 
                 results[case][single_run_name][soa_name] = sim_result_main
 
