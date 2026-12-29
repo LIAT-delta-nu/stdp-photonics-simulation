@@ -23,7 +23,7 @@ from stdp_photonics.plots import (
     plot_2_pulses, 
     plot_energy_vs_delta_t, 
     plot_peak_power_vs_delta_t,
-    plot_pulse_2_delta_t_sweep,
+    plot_filtered_pulse_delta_t_sweep,
     n_span_annotation,
     wavelength_annotation,
 )
@@ -79,7 +79,8 @@ class TwoSoasSweepSoaSimulationParams(SoaSimulationParams):
     pump_cw_forward: bool = True
 
     soa_names : tuple[str, ...] = ("soa_0", "soa_1")
-    
+    soa_pulse_output_index : tuple[str, ...] = ("1", "2")
+
     i : int = 0 # sweep iteration. This determines the time of the 2 pulse
                 # Example: current_iteration_pulse_2_t_peak = self.pulse_2_t_peak_sweep[self.i]
 
@@ -320,7 +321,7 @@ def process(exp_setup : ExperimentSetup, results :  dict[str, dict[str, dict[str
 
         case_pulse_measurements : dict[str, dict[str, dict[str, float]]] = {}    # case_pulse_measurements[single_run_name][pulse_name][measurement]
         case_pulse_powers : dict[str, dict[str,np.ndarray]] = {}                 # case_pulse_powers[single_run_name][pulse_signal_name]
-        case_t : dict[str,np.ndarray] = {}                                       # case_t[single_run_name]
+        case_t : dict[str, dict[str, np.ndarray]] = {}                                       # case_t[single_run_name]
 
         case_save_dir = exp_setup.outdir / exp_setup.full_run_name / case
 
@@ -513,13 +514,19 @@ def process(exp_setup : ExperimentSetup, results :  dict[str, dict[str, dict[str
 
             n = result.n
 
-            ts_minus_t1 = [t[soa_name] - sim_params_base.pulse_1_t_peak for t in case_t.values()]
-            output_powers_pulse_2 = [v[f"{soa_name}_output_power_pulse_2"] for v in case_pulse_powers.values()]
-            plot_pulse_2_delta_t_sweep(
-                ts_minus_t1, 
-                output_powers_pulse_2, 
-                delta_t_peaks,
+            t_peaks_filtered_blocked = sim_params_base.pulse_2_t_peak_sweep  if sim_params.soa_pulse_output_index[sim_params.j] == "1" else np.full_like(sim_params_base.pulse_2_t_peak_sweep, sim_params_base.pulse_1_t_peak)
+
+            ts = [t[soa_name] for t in case_t.values()]
+            soa_pulse_blocked_index = '2' if sim_params.soa_pulse_output_index[sim_params.j] == '1' else '1'
+            output_pulse_powers_filtered_pass = [v[f"{soa_name}_output_power_pulse_{sim_params.soa_pulse_output_index[sim_params.j]}"] for v in case_pulse_powers.values()]
+            plot_filtered_pulse_delta_t_sweep(
+                ts=ts, 
+                output_pulse_powers_filtered_pass=output_pulse_powers_filtered_pass,
+                delta_t_peaks=delta_t_peaks,
+                t_peaks_filtered_blocked=t_peaks_filtered_blocked,
+                pulse_id_filtered_pass=sim_params.soa_pulse_output_index[sim_params.j],
                 figsize=(6.0, 4.0),
+                xlabel = f"t - t_{soa_pulse_blocked_index}",
                 rasterized=rasterized,
                 outfile=case_processed_save_dir / f"{soa_name}_2_pulses_sweep.{img_ext}"
             )

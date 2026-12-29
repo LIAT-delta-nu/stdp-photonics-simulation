@@ -577,30 +577,36 @@ def plot_2_pulses(
         rasterized=rasterized,
     )
 
-@standard_x_vs_y_plot(default_y_label='Power [W]', default_x_label='time [ps]', default_title='2 pulses input and output powers')
-def plot_pulse_2_delta_t_sweep(
-    ts_minus_t1: list[np.ndarray],
-    output_powers_pulse_2: list[np.ndarray], 
-    delta_t_peaks: list[float],
+
+@standard_x_vs_y_plot(default_y_label='Power [W]', default_x_label='t - t_peak_pulse_blocked [ps]', default_title='Filtered SOA output power')
+def plot_filtered_pulse_delta_t_sweep(
+    ts: list[np.ndarray],
+    output_pulse_powers_filtered_pass: list[np.ndarray], 
+    t_peaks_filtered_blocked: list[float],
+    delta_t_peaks: list[float],     # t_2 - t_1
     rasterized=False,
+    pulse_id_filtered_pass : str = '2',
     ax : Axes = None,
 ):
-    # Forward input and output filtered at pulses wavelengths
-    t_peak_1_linestyle = '--'
-    t_peak_2_linestyle = ':'
+    pulse_id_filtered_blocked : str = '2' if pulse_id_filtered_pass == '1' else '1'
+    flip_delta_t : int = -1 if pulse_id_filtered_pass == '1' else 1
 
-    t_peak_1_linewidth = 1.5
-    t_peak_2_linewidth = 1.5
+    # Forward input and output filtered at pulses wavelengths
+    t_peak_pass_linestyle = '--'
+    t_peak_blocked_linestyle = ':'
+
+    t_peak_pass_linewidth = 1.5
+    t_peak_blocked_linewidth = 1.5
     
-    pulse_1_color = 'k'
+    pulse_blocked_color = 'k'
 
     output_linestyle = '-'
 
-    ax.axvline(0, color=pulse_1_color, linewidth=t_peak_1_linewidth, linestyle=t_peak_1_linestyle)
+    ax.axvline(0, color=pulse_blocked_color, linewidth=t_peak_blocked_linewidth, linestyle=t_peak_blocked_linestyle)
 
     input_output_handles = [
-        Line2D([0], [0], color=pulse_1_color, linestyle=t_peak_1_linestyle, linewidth=t_peak_1_linewidth, label="t_peak pulse 1"),
-        Line2D([0], [0], color='k', linestyle=t_peak_2_linestyle, linewidth=t_peak_2_linewidth, label="t_peak pulse 2"),
+        Line2D([0], [0], color=pulse_blocked_color, linestyle=t_peak_blocked_linestyle, linewidth=t_peak_blocked_linewidth, label=f"t_peak pulse {pulse_id_filtered_blocked}"),
+        Line2D([0], [0], color='k', linestyle=t_peak_pass_linestyle, linewidth=t_peak_pass_linewidth, label=f"t_peak pulse {pulse_id_filtered_pass}"),
     ]
 
     legend_input_output = ax.legend(
@@ -614,33 +620,36 @@ def plot_pulse_2_delta_t_sweep(
     delta_t_handles = []
 
     for i, (
-            t_minus_t1, 
-            output_power_pulse_2, 
-            delta_t_peak
+            t, 
+            output_pulse_power_filtered_pass, 
+            delta_t_peak,
+            t_peak_filtered_blocked,
         ) in enumerate(zip(
-            ts_minus_t1,
-            output_powers_pulse_2, 
+            ts,
+            output_pulse_powers_filtered_pass, 
             delta_t_peaks,
+            t_peaks_filtered_blocked,
         )
     ):
         color_idx = i % 10
-        pulse_2_output_color = f'C{color_idx}'
+        pulse_pass_output_color = f'C{color_idx}'
         
         delta_t_handles.append(
-            Line2D([0], [0], color=pulse_2_output_color, lw=t_peak_2_linewidth, label=f"Δt={delta_t_peak*1e12:.0f} ps")
+            Line2D([0], [0], color=pulse_pass_output_color, lw=t_peak_pass_linewidth, label=f"Δt={delta_t_peak*1e12:.0f} ps")
         )
         plot_signal_output(
-            t_minus_t1,
-            output_power_pulse_2,
+            t - t_peak_filtered_blocked,
+            output_pulse_power_filtered_pass,
             ax=ax,
             # label=f"Pulse 2 output (Δt_peak={delta_t_peak*1e12:.0f} ps)",
             # outfile=save_dir / "forward_input_output.svg",
             linestyle=output_linestyle,
-            color=pulse_2_output_color,
+            color=pulse_pass_output_color,
+            xlabel=f"t - t_{pulse_id_filtered_blocked}",
             rasterized=rasterized,
             show=False,
         )
-        ax.axvline(x=delta_t_peak*1e12, color=pulse_2_output_color, linewidth=t_peak_2_linewidth, linestyle=t_peak_2_linestyle)
+        ax.axvline(x=flip_delta_t * delta_t_peak*1e12, color=pulse_pass_output_color, linewidth=t_peak_pass_linewidth, linestyle=t_peak_pass_linestyle)
     
     ax.legend(
         handles=delta_t_handles,
