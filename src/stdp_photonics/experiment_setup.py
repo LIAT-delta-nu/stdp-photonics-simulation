@@ -121,14 +121,6 @@ class ExperimentSetup:
         else: 
             default_soa_conditions = SoaConditions.from_toml(soa_conditions_file, case=default_case)
 
-        if fast:
-            default_sim_params.Nz = 11
-            img_out_type = 'pdf'
-            img_out_raster = True
-        else:
-            img_out_type = 'svg'
-            img_out_raster = False
-
         # Load all cases:
         # 1. Load default values
         # 2. Override with any case-specific modification
@@ -158,6 +150,15 @@ class ExperimentSetup:
         soa_material["default"] = soa_material[default_case]
         soa_dims["default"] = soa_dims[default_case]
         sim_params["default"] = sim_params[default_case]
+
+        if fast:
+            img_out_type = 'pdf'
+            img_out_raster = True
+            for sim_param in sim_params.values():
+                sim_param.Nz = 11
+        else:
+            img_out_type = 'svg'
+            img_out_raster = False
 
         # Timestamp
         if not timestamp:
