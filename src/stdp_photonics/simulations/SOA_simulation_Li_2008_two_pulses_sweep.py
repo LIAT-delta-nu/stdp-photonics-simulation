@@ -29,7 +29,7 @@ from stdp_photonics.plots import (
     plot_energy_vs_delta_t,
     plot_peak_power_vs_delta_t,
     plot_2_pulses,
-    plot_pulse_2_delta_t_sweep,
+    plot_filtered_pulse_delta_t_sweep,
 )
 
 # The configuration file/s must have 1 or more cases to be run.
@@ -478,13 +478,21 @@ def process(exp_setup : ExperimentSetup, results : dict[str, list[SoaSimulationR
             outfile=case_processed_save_dir / "peak_power_vs_delta_t.svg"
         )
 
-        ts_minus_t1 = [t - sim_params_base.pulse_1_t_peak for t in case_t.values()]
+        # ts_minus_t1 = [t - sim_params_base.pulse_1_t_peak for t in case_t.values()]
+        ts = [t for t in case_t.values()]
         output_powers_pulse_2 = [v["output_power_pulse_2"] for v in case_pulse_powers.values()]
-        plot_pulse_2_delta_t_sweep(
-            ts_minus_t1, 
-            output_powers_pulse_2, 
-            delta_t_peaks,
+        t_peaks_2 = sim_params_base.pulse_2_t_peak_sweep
+        t_peaks_1 = np.full_like(t_peaks_2, sim_params_base.pulse_1_t_peak)
+        pulse_id_pass = '2'
+
+        plot_filtered_pulse_delta_t_sweep(
+            ts=ts, 
+            output_pulse_pass_powers=output_powers_pulse_2, 
+            t_peaks_1=t_peaks_1,
+            t_peaks_2=t_peaks_2,
+            pulse_id_pass=pulse_id_pass,
             figsize=(6.0, 4.0),
+            xlabel="t - t_1",
             outfile=case_processed_save_dir / "2_pulses_sweep.svg"
         )
 

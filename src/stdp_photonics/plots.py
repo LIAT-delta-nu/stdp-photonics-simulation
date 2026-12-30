@@ -581,22 +581,38 @@ def plot_2_pulses(
 @standard_x_vs_y_plot(default_y_label='Power [W]', default_x_label='t - t_peak_pulse_blocked [ps]', default_title='Filtered SOA output power')
 def plot_filtered_pulse_delta_t_sweep(
     ts: list[np.ndarray],
-    output_pulse_powers_filtered_pass: list[np.ndarray], 
-    t_peaks_filtered_blocked: list[float],
-    delta_t_peaks: list[float],     # t_2 - t_1
+    output_pulse_pass_powers: list[np.ndarray], 
+    t_peaks_1: np.ndarray[float],
+    t_peaks_2: np.ndarray[float],
     rasterized=False,
-    pulse_id_filtered_pass : str = '2',
+    pulse_id_pass : str = '2',
     ax : Axes = None,
 ):
-    pulse_id_filtered_blocked : str = '2' if pulse_id_filtered_pass == '1' else '1'
-    flip_delta_t : int = -1 if pulse_id_filtered_pass == '1' else 1
+    """
+    ts: list[np.ndarray] 
+        Times of the output power signal of the SOA after the filter
+    output_pulse_pass_powers: list[np.ndarray], 
+        Output power signals of the SOA after the filter which 
+        lets through (passes) one pulse does not let through (blocks)
+        another pulse, discriminating by wavelength
+    t_peaks_1: np.ndarray[float],
+        Time of the peaks of the pulse 1
+    t_peaks_2: np.ndarray[float],
+        Time of the peaks of the pulse 2
+    pulse_id_pass : str = '2',
+        Which pulse passes the filter. The other pulse is assumed to be blocked by the filter
+    """
+    pulse_id_filtered_blocked : str = '2' if pulse_id_pass == '1' else '1'
+    delta_t_peaks = t_peaks_2 - t_peaks_1
+    t_peaks_pulse_blocked = t_peaks_2 if pulse_id_pass == '1' else t_peaks_1
+    t_peaks_pulse_pass = t_peaks_1 if pulse_id_pass == '1' else t_peaks_2
 
     # Forward input and output filtered at pulses wavelengths
     t_peak_pass_linestyle = '--'
     t_peak_blocked_linestyle = ':'
 
-    t_peak_pass_linewidth = 1.5
-    t_peak_blocked_linewidth = 1.5
+    t_peak_pass_linewidth = 1.0
+    t_peak_blocked_linewidth = 1.0
     
     pulse_blocked_color = 'k'
 
@@ -606,7 +622,7 @@ def plot_filtered_pulse_delta_t_sweep(
 
     input_output_handles = [
         Line2D([0], [0], color=pulse_blocked_color, linestyle=t_peak_blocked_linestyle, linewidth=t_peak_blocked_linewidth, label=f"t_peak pulse {pulse_id_filtered_blocked}"),
-        Line2D([0], [0], color='k', linestyle=t_peak_pass_linestyle, linewidth=t_peak_pass_linewidth, label=f"t_peak pulse {pulse_id_filtered_pass}"),
+        Line2D([0], [0], color='k', linestyle=t_peak_pass_linestyle, linewidth=t_peak_pass_linewidth, label=f"t_peak pulse {pulse_id_pass}"),
     ]
 
     legend_input_output = ax.legend(
@@ -624,11 +640,13 @@ def plot_filtered_pulse_delta_t_sweep(
             output_pulse_power_filtered_pass, 
             delta_t_peak,
             t_peak_filtered_blocked,
+            t_peak_filtered_pass,
         ) in enumerate(zip(
             ts,
-            output_pulse_powers_filtered_pass, 
+            output_pulse_pass_powers, 
             delta_t_peaks,
-            t_peaks_filtered_blocked,
+            t_peaks_pulse_blocked,
+            t_peaks_pulse_pass,
         )
     ):
         color_idx = i % 10
@@ -641,15 +659,13 @@ def plot_filtered_pulse_delta_t_sweep(
             t - t_peak_filtered_blocked,
             output_pulse_power_filtered_pass,
             ax=ax,
-            # label=f"Pulse 2 output (Δt_peak={delta_t_peak*1e12:.0f} ps)",
-            # outfile=save_dir / "forward_input_output.svg",
             linestyle=output_linestyle,
             color=pulse_pass_output_color,
             xlabel=f"t - t_{pulse_id_filtered_blocked}",
             rasterized=rasterized,
             show=False,
         )
-        ax.axvline(x=flip_delta_t * delta_t_peak*1e12, color=pulse_pass_output_color, linewidth=t_peak_pass_linewidth, linestyle=t_peak_pass_linestyle)
+        ax.axvline(x=(t_peak_filtered_pass - t_peak_filtered_blocked)*1e12, color=pulse_pass_output_color, linewidth=t_peak_pass_linewidth, linestyle=t_peak_pass_linestyle)
     
     ax.legend(
         handles=delta_t_handles,

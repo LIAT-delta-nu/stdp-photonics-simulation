@@ -516,19 +516,22 @@ def process(exp_setup : ExperimentSetup, results :  dict[str, dict[str, dict[str
 
             n = result.n
 
-            t_peaks_filtered_blocked = sim_params_base.pulse_2_t_peak_sweep  if sim_params.soa_pulse_output_index[sim_params.j] == "1" else np.full_like(sim_params_base.pulse_2_t_peak_sweep, sim_params_base.pulse_1_t_peak)
-
+            # t_peaks_filtered_blocked = sim_params_base.pulse_2_t_peak_sweep  if sim_params.soa_pulse_output_index[sim_params.j] == "1" else np.full_like(sim_params_base.pulse_2_t_peak_sweep, sim_params_base.pulse_1_t_peak)
             ts = [t[soa_name] for t in case_t.values()]
-            soa_pulse_blocked_index = '2' if sim_params.soa_pulse_output_index[sim_params.j] == '1' else '1'
-            output_pulse_powers_filtered_pass = [v[f"{soa_name}_output_power_pulse_{sim_params.soa_pulse_output_index[sim_params.j]}"] for v in case_pulse_powers.values()]
+            output_pulse_pass_powers = [v[f"{soa_name}_output_power_pulse_{sim_params.soa_pulse_output_index[sim_params.j]}"] for v in case_pulse_powers.values()]
+            t_peaks_2 = sim_params_base.pulse_2_t_peak_sweep
+            t_peaks_1 = np.full_like(t_peaks_2, sim_params_base.pulse_1_t_peak)
+            pulse_id_pass = sim_params.soa_pulse_output_index[sim_params.j]
+            pulse_id_blocked = "2" if pulse_id_pass == "1" else "1"
+
             plot_filtered_pulse_delta_t_sweep(
                 ts=ts, 
-                output_pulse_powers_filtered_pass=output_pulse_powers_filtered_pass,
-                delta_t_peaks=delta_t_peaks,
-                t_peaks_filtered_blocked=t_peaks_filtered_blocked,
-                pulse_id_filtered_pass=sim_params.soa_pulse_output_index[sim_params.j],
+                output_pulse_pass_powers=output_pulse_pass_powers,
+                t_peaks_1=t_peaks_1,
+                t_peaks_2=t_peaks_2,
+                pulse_id_pass=pulse_id_pass,
                 figsize=(6.0, 4.0),
-                xlabel = f"t - t_{soa_pulse_blocked_index}",
+                xlabel = f"t - t_{pulse_id_blocked}",
                 rasterized=rasterized,
                 outfile=case_processed_save_dir / f"{soa_name}_2_pulses_sweep.{img_ext}"
             )
@@ -568,6 +571,7 @@ def process(exp_setup : ExperimentSetup, results :  dict[str, dict[str, dict[str
         if VERBOSE:
             stop_b = time.perf_counter()
             print(f"{case} block B execution time: {stop_b - start_b} s.")
+
 
     if VERBOSE:
         print(f"\n\n********* PROCESSING END *********\n\n")
